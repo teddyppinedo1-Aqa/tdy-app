@@ -21,7 +21,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
       currentCreditLimit: 160,
       currentTem: 0.0618,
       groupId: "g-cuarteto-belen",
-      groupName: "Cuarteto Emprendedoras del Amazonas",
+      groupName: "Guerreras de Belén",
       groupCategory: "CUARTETO_SOLIDARIO",
       migrationPreference: "PENDIENTE",
       seniorAccessibleMode: false,
@@ -97,7 +97,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
       currentCreditLimit: 100,
       currentTem: 0.0648,
       groupId: "g-dupla-mixta",
-      groupName: "Dupla Mixta Punchana (Intergeneracional)",
+      groupName: "El Abuelo y la Nieta",
       groupCategory: "DUPLA_SOLIDARIA",
       migrationPreference: "PENDIENTE",
       seniorAccessibleMode: true,
@@ -511,7 +511,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
   rankingGroups: [
     {
       id: "rg-1",
-      groupName: "Dupla Mixta Punchana (Intergeneracional)",
+      groupName: "El Abuelo y la Nieta",
       category: "DUPLA_SOLIDARIA",
       district: "Punchana",
       punctualityPct: 100,
@@ -531,7 +531,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
     },
     {
       id: "rg-3",
-      groupName: "Dupla Innovadores UNAP",
+      groupName: "Los Cerebros de IPAE",
       category: "DUPLA_SOLIDARIA",
       district: "Iquitos Centro",
       punctualityPct: 100,
@@ -541,7 +541,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
     },
     {
       id: "rg-4",
-      groupName: "Cuarteto Emprendedoras del Amazonas",
+      groupName: "Guerreras de Belén",
       category: "CUARTETO_SOLIDARIO",
       district: "Belén",
       punctualityPct: 100,
@@ -633,7 +633,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
       requesterId: "u-carmen-peer",
       requesterName: "Carmen Ahuanari (Compañera de Cuarteto)",
       groupId: "g-cuarteto-belen",
-      groupName: "Cuarteto Emprendedoras del Amazonas",
+      groupName: "Guerreras de Belén",
       groupCategory: "CUARTETO_SOLIDARIO",
       amount: 160,
       temRate: 0.0618,
@@ -648,7 +648,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
     {
       id: "alert-demo-cuarteto",
       groupId: "g-cuarteto-belen",
-      groupName: "Cuarteto Emprendedoras del Amazonas",
+      groupName: "Guerreras de Belén",
       groupCategory: "CUARTETO_SOLIDARIO",
       peerUserId: "u-peer-delay",
       peerName: "Milagros Vásquez (Integrante Cuarteto)",

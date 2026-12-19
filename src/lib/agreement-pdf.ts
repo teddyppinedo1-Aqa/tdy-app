@@ -2,7 +2,14 @@ import { STANDARD_PILOT_LADDER, MINOR_STUDENT_MAX_CAP } from "./financial-engine
 import { buildWhatsAppLink } from "./utils";
 import type { TdyVertical, WalletProvider } from "./types";
 
-export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v2.0";
+export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v2.1";
+
+export type AgreementSectionId =
+  | "reglas"
+  | "escala"
+  | "co-aprobacion"
+  | "rescate"
+  | "privacidad";
 
 export interface AgreementPdfData {
   fullName: string;
@@ -23,7 +30,10 @@ const VERTICAL_LABEL: Record<TdyVertical, string> = {
   ADULTO_MAYOR_60: "Adulto Mayor (+60 años)",
 };
 
-export function openPersonalizedAgreementPdf(data: AgreementPdfData): boolean {
+export function openPersonalizedAgreementPdf(
+  data: AgreementPdfData,
+  highlightSection?: AgreementSectionId
+): boolean {
   if (typeof window === "undefined") return false;
   const popup = window.open("", "_blank", "width=840,height=920");
   if (!popup) return false;
@@ -55,6 +65,12 @@ export function openPersonalizedAgreementPdf(data: AgreementPdfData): boolean {
       </div>`
     : "";
 
+  const hl = (id: AgreementSectionId) => (highlightSection === id ? "section-block highlighted" : "section-block");
+
+  const scrollScript = highlightSection
+    ? `<script>window.addEventListener("load", function(){ var el = document.getElementById("${highlightSection}"); if(el){ el.scrollIntoView({ behavior: "smooth", block: "center" }); } });</script>`
+    : "";
+
   const html = `<!doctype html>
 <html lang="es">
 <head>
@@ -63,14 +79,16 @@ export function openPersonalizedAgreementPdf(data: AgreementPdfData): boolean {
   <style>
     body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #0f172a; margin: 32px; line-height: 1.5; }
     h1 { color: #065f46; margin: 0 0 4px; font-size: 22px; }
-    h2 { color: #047857; font-size: 15px; margin-top: 20px; border-bottom: 1px solid #d1fae5; padding-bottom: 4px; }
+    h2 { color: #047857; font-size: 15px; margin: 0 0 8px; border-bottom: 1px solid #d1fae5; padding-bottom: 4px; }
     .meta { font-size: 12px; color: #475569; margin-bottom: 16px; }
     .box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px 14px; font-size: 13px; margin: 12px 0; }
     .warn { background: #fffbeb; border-color: #fcd34d; }
+    .section-block { margin-top: 18px; padding: 12px 14px; border-radius: 12px; border: 1px solid transparent; }
+    .highlighted { background: #ecfdf5; border: 2px solid #10b981; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
     table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; }
     th, td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left; }
     th { background: #ecfdf5; color: #065f46; }
-    ul { padding-left: 18px; font-size: 13px; }
+    ul { padding-left: 18px; font-size: 13px; margin: 6px 0 0; }
     li { margin-bottom: 6px; }
     .footer { margin-top: 24px; font-size: 11px; color: #64748b; border-top: 1px solid #e2e8f0; padding-top: 10px; }
     @media print { .no-print { display: none; } body { margin: 16px; } }
@@ -89,41 +107,59 @@ export function openPersonalizedAgreementPdf(data: AgreementPdfData): boolean {
   </div>
   ${guardianBlock}
 
-  <h2>1. Reglas simples de tu préstamo (Sin costos ocultos)</h2>
-  <ul>
-    <li><strong>Siempre ves el costo en soles antes de aceptar:</strong> respetamos el tope legal del Perú (Ley 31143 / BCRP: máximo 6.48 % mensual). Al pagar puntual tu tasa baja progresivamente hasta el <strong>piso mínimo de 5.00 % mensual</strong>.</li>
-    <li><strong>1 día de gracia sin recargo:</strong> si tienes un inconveniente de señal o billetera, tienes 1 día adicional sin costo. Desde el día 2 aplica únicamente la mora legal BCRP (≤ 0.97 % mensual).</li>
-    <li><strong>Pago anticipado sin penalidad:</strong> si pagas antes de los 30 días, solo pagas el interés de los días realmente usados.</li>
-  </ul>
+  <div id="reglas" class="${hl("reglas")}">
+    <h2>Sección 1 · Reglas simples de tu préstamo (Sin costos ocultos)</h2>
+    <ul>
+      <li><strong>Siempre ves el costo en soles antes de aceptar:</strong> respetamos el tope legal del Perú (Ley 31143 / BCRP: máximo 6.48 % mensual). Al pagar puntual tu tasa baja progresivamente hasta el <strong>piso mínimo de 5.00 % mensual</strong>.</li>
+      <li><strong>1 día de gracia sin recargo:</strong> si tienes un inconveniente de señal o billetera, tienes 1 día adicional sin costo. Desde el día 2 aplica únicamente la mora legal BCRP (≤ 0.97 % mensual).</li>
+      <li><strong>Pago anticipado sin penalidad:</strong> si pagas antes de los 30 días, solo pagas el interés de los días realmente usados.</li>
+    </ul>
+  </div>
 
-  <h2>2. Escalera de montos (Años 1–2: de S/ 50 hasta S/ 500)</h2>
-  <table>
-    <thead>
-      <tr><th>Etapa</th><th>Monto máximo</th><th>Tasa mensual (TEM)</th><th>Interés aprox. al tope (30 días)</th></tr>
-    </thead>
-    <tbody>${rowsHtml}</tbody>
-  </table>
-  <p style="font-size:12px;color:#475569;margin-top:6px;">
-    <strong>Embajadores VIP (Mes 7+):</strong> tras completar 6 ciclos impecables y guiar duplas puntuales, puedes acceder a niveles Bronce (2 duplas / S/ 600), Plata (4 duplas / S/ 750) y Oro (6 duplas / hasta S/ 1,000) siempre al <strong>5.00 % mensual</strong> y sujeto a la regla de protección del 10 % del fondo activo.
-  </p>
+  <div id="escala" class="${hl("escala")}">
+    <h2>Sección 2 · Escalera de montos (Años 1–2: de S/ 50 hasta S/ 500)</h2>
+    <table>
+      <thead>
+        <tr><th>Etapa</th><th>Monto máximo</th><th>Tasa mensual (TEM)</th><th>Interés aprox. al tope (30 días)</th></tr>
+      </thead>
+      <tbody>${rowsHtml}</tbody>
+    </table>
+    <p style="font-size:12px;color:#475569;margin-top:6px;">
+      <strong>Embajadores VIP (Mes 7+):</strong> tras completar 6 ciclos impecables y guiar duplas puntuales, puedes acceder a niveles Bronce (2 duplas / S/ 600), Plata (4 duplas / S/ 750) y Oro (6 duplas / hasta S/ 1,000) siempre al <strong>5.00 % mensual</strong> y sujeto a la regla de protección del 10 % del fondo activo.
+    </p>
+  </div>
 
-  <h2>3. Respaldo en grupo y seguridad contra fraudes</h2>
-  <ul>
-    <li><strong>Tu grupo confirma contigo:</strong> para evitar pedidos sin tu permiso, tu préstamo solo sale a tu billetera registrada, con tu PIN de 6 dígitos, un video breve de 5 segundos y la aprobación de tus compañeros de grupo.</li>
-    <li><strong>Apoyo ante atrasos:</strong> si un compañero se atrasa 1 día, el grupo recibe un aviso privado para apoyarse (Rescate Amistoso) o cancelar y desvincularse protegiendo su historial.</li>
-    <li><strong>Protección al buen pagador:</strong> si tu grupo se disuelve sin deuda, tu historial y monto quedan protegidos por 90 días.</li>
-  </ul>
+  <div id="co-aprobacion" class="${hl("co-aprobacion")}">
+    <h2>Sección 3.1 · Co-Aprobación Solidaria de tu Grupo (Antifraude)</h2>
+    <ul>
+      <li><strong>¿Para qué sirve?</strong> Evita que otra persona pida un préstamo usando tu celular sin tu permiso.</li>
+      <li><strong>Cómo funciona:</strong> cuando un integrante de tu grupo (ej. <em>Guerreras de Belén</em>) solicita un préstamo, primero valida su billetera inmutable, su PIN y un video breve de 5 s; luego sus compañeros reciben el aviso en TDY para pulsar <strong>Aprobar</strong> o <strong>No aprobar</strong>.</li>
+      <li><strong>Quórum:</strong> en Duplas aprueba tu pareja (1/1); en Cuartetos aprueban 2 compañeros; en Sextetos u Octetos aprueban 3. Si alguien marca <strong>No aprobar</strong>, el desembolso se detiene inmediatamente.</li>
+    </ul>
+  </div>
 
-  <h2>4. Privacidad garantizada (Ley 32183 y Ley 29733 — Perú)</h2>
-  <ul>
-    <li>TDY <strong>nunca</strong> solicita acceso a tus contactos, galería completa ni ubicación GPS en segundo plano.</li>
-    <li>Nunca subas fotos de rostros de menores de edad.</li>
-    <li>Los videos breves de confirmación se <strong>eliminan automáticamente</strong> de Google Drive tras cancelar tu préstamo (30–90 días), conservando solo el código de auditoría.</li>
-  </ul>
+  <div id="rescate" class="${hl("rescate")}">
+    <h2>Sección 3.2 · Aviso de Atraso y Tipos de Rescate Solidario</h2>
+    <ul>
+      <li><strong>Aviso temprano privado (Día 1 de gracia):</strong> si un integrante no registra su pago a tiempo, su grupo recibe un aviso privado para escribirle por WhatsApp y coordinar antes de que pierdan beneficios.</li>
+      <li><strong>Apoyo Amistoso (máx. 1 vez por ciclo):</strong> si tu compañero tuvo una emergencia real, puedes cubrir su cuota pendiente para salvar el 100 % de la tasa, puntos y ranking del grupo sin reportarlo como moroso.</li>
+      <li><strong>Pagar, Reportar y Desvincularme (Subrogación Art. 1260 C.C.):</strong> si es morosidad injustificada, pagas el saldo para proteger intacto tu historial y tasa (+100 pts de Integridad), te desvinculas automáticamente del compañero y el moroso queda bloqueado en TDY hasta reembolsarte.</li>
+    </ul>
+  </div>
+
+  <div id="privacidad" class="${hl("privacidad")}">
+    <h2>Sección 4 · Privacidad garantizada (Ley 32183 y Ley 29733 — Perú)</h2>
+    <ul>
+      <li>TDY <strong>nunca</strong> solicita acceso a tus contactos, galería completa ni ubicación GPS en segundo plano.</li>
+      <li>Nunca subas fotos de rostros de menores de edad.</li>
+      <li>Los videos breves de confirmación se <strong>eliminan automáticamente</strong> de Google Drive tras cancelar tu préstamo (30–90 días), conservando solo el código de auditoría.</li>
+    </ul>
+  </div>
 
   <div class="footer">
     Documento informativo y de consentimiento informado de TDY (Finanzas solidarias). Al marcar "Acepto" en la aplicación, confirmas haber leído y comprendido estas reglas.
   </div>
+  ${scrollScript}
 </body>
 </html>`;
 

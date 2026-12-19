@@ -144,7 +144,7 @@ export interface PendingGroupLoanRequest {
   dynamicVideoCode: string;
   approverIds: string[];
   createdAt: string;
-  status: "PENDIENTE_APROBACION" | "APROBADO_DESEMBOLSADO";
+  status: "PENDIENTE_APROBACION" | "APROBADO_DESEMBOLSADO" | "RECHAZADO_POR_GRUPO";
 }
 
 export interface GroupPeerAlertRecord {

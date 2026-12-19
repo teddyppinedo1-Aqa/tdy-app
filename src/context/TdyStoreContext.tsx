@@ -26,6 +26,7 @@ import {
 import {
   applyApproveGroupLoan,
   applyPurgeExpiredVideos,
+  applyRejectGroupLoan,
   applyResolveGroupPeerAlert,
   applyVerifiedLoanRequest,
 } from "@/context/tdy-security-actions";
@@ -83,6 +84,7 @@ interface TdyStoreContextValue {
     videoSentConfirmed: boolean;
   }) => { ok: boolean; message: string };
   approveGroupLoanRequest: (requestId: string) => { ok: boolean; message: string };
+  rejectGroupLoanRequest: (requestId: string) => { ok: boolean; message: string };
   resolveGroupPeerAlert: (
     alertId: string,
     modality: "RESCATE_AMISTOSO" | "PAGO_LIBERADOR_CON_REPORTE"
@@ -786,6 +788,12 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
     return { ok: res.ok, message: res.message };
   };
 
+  const rejectGroupLoanRequest = (requestId: string) => {
+    const res = applyRejectGroupLoan(state, currentUser, requestId);
+    if (res.nextState) setState(res.nextState);
+    return { ok: res.ok, message: res.message };
+  };
+
   const resolveGroupPeerAlert = (
     alertId: string,
     modality: "RESCATE_AMISTOSO" | "PAGO_LIBERADOR_CON_REPORTE"
@@ -841,6 +849,7 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
         requestNewLoan,
         submitVerifiedLoanRequest,
         approveGroupLoanRequest,
+        rejectGroupLoanRequest,
         resolveGroupPeerAlert,
         toggleStrictPilotVideoMode,
         setVideoRetentionDays,

@@ -266,6 +266,44 @@ export function applyApproveGroupLoan(
   };
 }
 
+export function applyRejectGroupLoan(
+  state: TdyAppState,
+  reviewerUser: TdyUserProfile,
+  requestId: string
+): { ok: boolean; message: string; nextState?: TdyAppState } {
+  const req = (state.pendingGroupLoanRequests || []).find((r) => r.id === requestId);
+  if (!req || req.status !== "PENDIENTE_APROBACION") {
+    return { ok: false, message: "Esta solicitud ya fue atendida." };
+  }
+
+  const nowIso = new Date().toISOString();
+  const auditHash = generateAuditHash(`REJECT|${requestId}|${reviewerUser.id}|${nowIso}`);
+
+  const nextState: TdyAppState = {
+    ...state,
+    pendingGroupLoanRequests: (state.pendingGroupLoanRequests || []).map((r) =>
+      r.id === requestId ? { ...r, status: "RECHAZADO_POR_GRUPO" } : r
+    ),
+    auditLogs: [
+      {
+        id: `aud-${Date.now()}`,
+        timestamp: nowIso.slice(0, 16).replace("T", " "),
+        actorName: reviewerUser.fullName,
+        eventType: "SOLICITUD_NO_APROBADA_POR_GRUPO",
+        summary: `${reviewerUser.fullName} marcó NO APROBAR la solicitud de ${req.requesterName} por S/ ${req.amount} en "${req.groupName}". Desembolso detenido preventivamente.`,
+        hash: auditHash,
+      },
+      ...state.auditLogs,
+    ],
+  };
+
+  return {
+    ok: true,
+    message: `Solicitud de ${req.requesterName} (S/ ${req.amount}) marcada como No aprobada. El desembolso quedó detenido.`,
+    nextState,
+  };
+}
+
 export function applyResolveGroupPeerAlert(
   state: TdyAppState,
   rescuerUser: TdyUserProfile,

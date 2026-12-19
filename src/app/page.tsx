@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useTdyStore } from "@/context/TdyStoreContext";
 import { DemoProfileBar } from "@/components/DemoProfileBar";
+import { TdyLogo } from "@/components/TdyLogo";
 import { OnboardingModal } from "@/components/OnboardingModal";
 import { HelpGuideModal } from "@/components/HelpGuideModal";
 import { ClientDashboard } from "@/components/ClientDashboard";
@@ -68,9 +69,7 @@ export default function HomePage() {
       {/* Header limpio y minimalista */}
       <header className={`mx-auto flex ${containerWidth} items-center justify-between px-4 py-4`}>
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-sm font-black tracking-tight text-slate-950 shadow-lg shadow-emerald-500/20">
-            TDY
-          </div>
+          <TdyLogo size={42} />
           <div>
             <h1 className="text-lg font-black tracking-tight text-white">TDY</h1>
             <p className="text-xs text-slate-400">Finanzas solidarias</p>
