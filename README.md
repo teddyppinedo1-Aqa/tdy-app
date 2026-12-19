@@ -1,6 +1,6 @@
 # TDY — Finanzas Solidarias (Social Fintech PWA)
 
-> **Category:** Social Good · **Live Demo:** https://tdyapp.vercel.app (Deploying to AWS Amplify Basic)
+> **Category:** Social Good · **Live Demo (AWS Amplify Gen 3):** https://tdy-app.amplify.app · **Mirror (Vercel):** https://tdyapp.vercel.app
 
 **TDY** is a minimalist, mobile-first **Progressive Web App (PWA)** built to replace predatory informal lending (*"gota a gota"*, 20%–40% monthly interest) in the Peruvian Amazon (Iquitos) and Latin America with **transparent, legally compliant solidarity microcredit** for **women entrepreneurs, students (universities & technical institutes), and seniors (+60)**.
 
@@ -29,6 +29,7 @@
 
 - **Framework:** Next.js 15 (App Router, TypeScript, Tailwind CSS)
 - **Testing:** Vitest (`28/28` unit tests covering BCRP math, VIP tiers, S1–S4 continuity, impact & antifraud engines)
+- **Hosting & CI/CD:** AWS Amplify Gen 3 (`amplify.jsonc`, `us-east-2`, automated GitHub deploys from `main` → `production` and feature branches/PRs → `preview`)
 - **Database Schema:** PostgreSQL-ready (`supabase/schema.sql`, compatible with AWS Amplify Serverless PostgreSQL)
 - **AI & Zero-Cost Ops:** Gemini Flash API (receipt OCR), Google Apps Script (Ley 29733 video auto-purge)
 
