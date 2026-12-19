@@ -1,0 +1,23 @@
+# Dependencias y build
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+
+# Variables de entorno y secretos (JAMÁS subir a GitHub)
+.env
+.env.local
+.env*.local
+*.pem
+*.key
+
+# Carpetas y documentos privados comerciales / estratégicos de TDY
+TDY_Finanzas_Privado/
+TDY_Media_Impacto/
+*.docx
+prompt_Tdy_app.md
+prompt_Tdy_app_v2.md
+BITACORA_PROYECTO.md

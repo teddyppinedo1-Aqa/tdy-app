@@ -1,0 +1,19 @@
+{
+  "name": "TDY — Finanzas Solidarias",
+  "short_name": "TDY",
+  "description": "Fintech social de garantía solidaria escalonada y recompensas para Iquitos, Loreto - Perú.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#090f0e",
+  "theme_color": "#047857",
+  "orientation": "portrait",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
