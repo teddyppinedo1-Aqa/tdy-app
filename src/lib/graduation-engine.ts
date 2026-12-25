@@ -1,5 +1,5 @@
 import { roundCurrency } from "./financial-engine";
-import type { BadgeTheme, UserGender } from "./types";
+import type { BadgeTheme, GraduationSponsorPledge, UserGender } from "./types";
 
 export const INITIAL_COMMITMENT_BONUS_POINTS = 150;
 export const GRADUATION_COMPLETION_BONUS_POINTS = 250;
@@ -122,5 +122,66 @@ export function calculateGraduationSplit(
     label: isGraduated
       ? "Graduado TDY (100% autónomo — Etapa 2)"
       : `Mes ${month} de 4 · Impulsor ${sponsorPct}% / Miembro ${memberPct}%`,
+  };
+}
+
+export interface SponsorNetworkStatus {
+  activeSponsors: GraduationSponsorPledge[];
+  activeSponsorsCount: number;
+  monthlyTargetSoles: number;
+  coveredThisMonthSoles: number;
+  remainingThisMonthSoles: number;
+  coveragePct: number;
+  surplusToReserveSoles: number;
+  isMonthFullyCovered: boolean;
+}
+
+/**
+ * Red de Impulsores (Co-Impulso Compartido):
+ * Suma los aportes mensuales vigentes para el mes actual según duración elegida por cada impulsor (1-4 meses).
+ * Si supera el 100%, el excedente se canaliza a meses siguientes / Fondo Solidario sin desperdicio.
+ */
+export function calculateSponsorNetworkStatus(
+  monthlyTargetSoles: number,
+  sponsors: GraduationSponsorPledge[] = [],
+  currentMonth: 1 | 2 | 3 | 4 | 5
+): SponsorNetworkStatus {
+  const safeTarget = Math.max(0, roundCurrency(monthlyTargetSoles));
+  if (currentMonth === 5 || safeTarget === 0) {
+    return {
+      activeSponsors: [],
+      activeSponsorsCount: 0,
+      monthlyTargetSoles: 0,
+      coveredThisMonthSoles: 0,
+      remainingThisMonthSoles: 0,
+      coveragePct: 100,
+      surplusToReserveSoles: 0,
+      isMonthFullyCovered: true,
+    };
+  }
+
+  const activeSponsors = sponsors.filter(
+    (s) =>
+      currentMonth >= s.joinedMonth &&
+      currentMonth < s.joinedMonth + s.monthsCommitted
+  );
+
+  const rawSum = roundCurrency(
+    activeSponsors.reduce((acc, s) => acc + Math.max(0, s.monthlyAmountSoles), 0)
+  );
+  const coveredThisMonthSoles = Math.min(safeTarget, rawSum);
+  const remainingThisMonthSoles = roundCurrency(Math.max(0, safeTarget - rawSum));
+  const surplusToReserveSoles = roundCurrency(Math.max(0, rawSum - safeTarget));
+  const coveragePct = Math.min(100, Math.round((rawSum / safeTarget) * 100));
+
+  return {
+    activeSponsors,
+    activeSponsorsCount: activeSponsors.length,
+    monthlyTargetSoles: safeTarget,
+    coveredThisMonthSoles,
+    remainingThisMonthSoles,
+    coveragePct,
+    surplusToReserveSoles,
+    isMonthFullyCovered: remainingThisMonthSoles === 0,
   };
 }

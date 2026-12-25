@@ -153,7 +153,9 @@ interface TdyStoreContextValue {
   sponsorGraduationCase: (
     caseId: string,
     modality: SponsorModality,
-    customSponsorName?: string
+    customSponsorName?: string,
+    monthlyAmountSoles?: number,
+    monthsCommitted?: 1 | 2 | 3 | 4
   ) => { ok: boolean; message: string };
   payGraduationMemberShare: (caseId: string) => { ok: boolean; message: string };
   updateUserIdentity: (badgeTheme: BadgeTheme, gender: UserGender) => void;
@@ -861,14 +863,18 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
   const sponsorGraduationCase = (
     caseId: string,
     modality: SponsorModality,
-    customSponsorName?: string
+    customSponsorName?: string,
+    monthlyAmountSoles?: number,
+    monthsCommitted?: 1 | 2 | 3 | 4
   ) => {
     const res = applySponsorGraduationCase(
       state,
       currentUser,
       caseId,
       modality,
-      customSponsorName
+      customSponsorName,
+      monthlyAmountSoles,
+      monthsCommitted
     );
     if (res.nextState) setState(res.nextState);
     return { ok: res.ok, message: res.message };

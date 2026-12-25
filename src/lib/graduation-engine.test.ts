@@ -3,6 +3,7 @@ import {
   GRADUATION_COMPLETION_BONUS_POINTS,
   INITIAL_COMMITMENT_BONUS_POINTS,
   calculateGraduationSplit,
+  calculateSponsorNetworkStatus,
   getBadgeTitles,
 } from "./graduation-engine";
 
@@ -62,5 +63,39 @@ describe("TDY Motor de Graduación Etapa 1 & Vocabulario de Insignias (v2.2)", (
     expect(m1Commit20.memberAmountSoles).toBe(20);
     expect(INITIAL_COMMITMENT_BONUS_POINTS).toBe(150);
     expect(GRADUATION_COMPLETION_BONUS_POINTS).toBe(250);
+  });
+
+  it("calcula Red de Impulsores compartida por mes, duración y excedente al Fondo Solidario", () => {
+    const pledges = [
+      {
+        id: "p1",
+        sponsorName: "Andrea V.",
+        monthlyAmountSoles: 80,
+        monthsCommitted: 4 as const,
+        joinedMonth: 1 as const,
+        joinedAt: "2026-12-01",
+      },
+      {
+        id: "p2",
+        sponsorName: "Carlos M.",
+        monthlyAmountSoles: 60,
+        monthsCommitted: 2 as const,
+        joinedMonth: 1 as const,
+        joinedAt: "2026-12-02",
+      },
+    ];
+
+    // Mes 2: meta S/ 120 -> 80 + 60 = 140 => cubierto 100% y S/ 20 de excedente al fondo
+    const m2 = calculateSponsorNetworkStatus(120, pledges, 2);
+    expect(m2.activeSponsorsCount).toBe(2);
+    expect(m2.isMonthFullyCovered).toBe(true);
+    expect(m2.coveredThisMonthSoles).toBe(120);
+    expect(m2.surplusToReserveSoles).toBe(20);
+
+    // Mes 3: Carlos (2 meses) ya terminó; queda solo Andrea (S/ 80) sobre meta S/ 80 -> 100% cubierto!
+    const m3 = calculateSponsorNetworkStatus(80, pledges, 3);
+    expect(m3.activeSponsorsCount).toBe(1);
+    expect(m3.isMonthFullyCovered).toBe(true);
+    expect(m3.surplusToReserveSoles).toBe(0);
   });
 });

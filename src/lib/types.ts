@@ -313,6 +313,15 @@ export interface ImpactCaseRecord {
   videoLinkUrl?: string;
 }
 
+export interface GraduationSponsorPledge {
+  id: string;
+  sponsorName: string;
+  monthlyAmountSoles: number;
+  monthsCommitted: 1 | 2 | 3 | 4;
+  joinedMonth: 1 | 2 | 3 | 4;
+  joinedAt: string;
+}
+
 export interface GraduationCaseRecord {
   id: string;
   beneficiaryUserId: string;
@@ -328,6 +337,7 @@ export interface GraduationCaseRecord {
   sponsorName?: string;
   sponsorModality?: SponsorModality;
   sponsorFundedMonths: number;
+  sponsors?: GraduationSponsorPledge[];
   memberPaidCurrentMonth: boolean;
   providerName: string;
   providerProofRef?: string;

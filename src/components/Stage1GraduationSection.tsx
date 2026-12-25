@@ -1,15 +1,22 @@
 "use client";
 
 import React, { useState } from "react";
-import { Award, BookOpen, CheckCircle2, HeartHandshake, Sparkles, TrendingUp } from "lucide-react";
+import { Award, BookOpen, HeartHandshake, Sparkles, TrendingUp, Users } from "lucide-react";
 import { useTdyStore } from "@/context/TdyStoreContext";
-import { calculateGraduationSplit, getBadgeTitles } from "@/lib/graduation-engine";
+import {
+  calculateGraduationSplit,
+  calculateSponsorNetworkStatus,
+  getBadgeTitles,
+} from "@/lib/graduation-engine";
 import { openPersonalizedAgreementPdf } from "@/lib/agreement-pdf";
 import { formatSoles } from "@/lib/utils";
 
 export function Stage1GraduationSection() {
   const { state, currentUser, sponsorGraduationCase } = useTdyStore();
   const [toast, setToast] = useState<{ ok: boolean; text: string } | null>(null);
+  const [openJoinCaseId, setOpenJoinCaseId] = useState<string | null>(null);
+  const [pledgeAmount, setPledgeAmount] = useState<number>(40);
+  const [pledgeMonths, setPledgeMonths] = useState<1 | 2 | 3 | 4>(2);
 
   const cases = state.graduationCases || [];
   if (cases.length === 0) return null;
@@ -34,7 +41,7 @@ export function Stage1GraduationSection() {
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
             <TrendingUp className="h-4 w-4" />
-            Etapa 1 · Impulso Gradual (Sin asistencialismo)
+            Etapa 1 · Red de Impulsores (Impulso Compartido)
           </span>
           <h2 className="text-lg font-black text-white">Impulsa una Graduación TDY</h2>
         </div>
@@ -49,7 +56,7 @@ export function Stage1GraduationSection() {
       </div>
 
       <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/40 px-4 py-2.5 text-xs text-emerald-100">
-        <strong>Transparencia Asociación TDY:</strong> Tu aporte solidario paga directo al proveedor y disminuye mes a mes (<code className="text-emerald-300">100% → 75% → 50% → 25% → 0%</code>) hasta que la persona se gradúa al 100%. Además, el <strong>100% de ingresos de redes sociales</strong> de estos casos financia el fondo solidario.
+        <strong>Impulso entre varios (atomiza tu ayuda):</strong> Varios Impulsores pueden compartir un mismo caso desde S/ 20/mes y elegir cuántos meses apoyar (1 a 4). El excedente cubre meses siguientes o refuerza el Fondo Solidario.
       </div>
 
       {toast && (
@@ -72,16 +79,20 @@ export function Stage1GraduationSection() {
             c.currentMonth,
             c.initialCommitmentPct
           );
+          const net = calculateSponsorNetworkStatus(
+            split.sponsorAmountSoles,
+            c.sponsors || [],
+            c.currentMonth
+          );
+          const isJoinOpen = openJoinCaseId === c.id;
 
           return (
-            <article
-              key={c.id}
-              className="cred-card rounded-3xl p-4 text-xs"
-            >
+            <article key={c.id} className="cred-card rounded-3xl p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 font-extrabold text-emerald-200 ring-1 ring-emerald-400/35">
-                    {c.status === "GRADUADO" ? titles.stage2Title : titles.stage1Title} · {titles.themeLabel}
+                    {c.status === "GRADUADO" ? titles.stage2Title : titles.stage1Title} ·{" "}
+                    {titles.themeLabel}
                   </span>
                   {c.initialCommitmentPct > 0 && (
                     <span className="inline-flex items-center gap-1 rounded-full bg-amber-400/20 px-2.5 py-0.5 font-bold text-amber-200 ring-1 ring-amber-400/40">
@@ -96,41 +107,55 @@ export function Stage1GraduationSection() {
               <h3 className="mt-2 text-base font-extrabold text-white">{c.beneficiaryName}</h3>
               <p className="mt-0.5 text-slate-300">{c.needSummary}</p>
 
-              {/* Rampa visual compacta */}
+              {/* Rampa + Cobertura de la Red de Impulsores */}
               <div className="mt-3 rounded-2xl bg-slate-950/85 p-3 ring-1 ring-slate-800">
-                <div className="flex items-center justify-between font-bold">
+                <div className="flex flex-wrap items-center justify-between gap-1 font-bold">
                   <span className="text-emerald-300">{split.label}</span>
-                  <span className="text-white">{formatSoles(c.monthlyAmountSoles)}/mes</span>
+                  <span className="inline-flex items-center gap-1 text-white">
+                    <Users className="h-3.5 w-3.5 text-emerald-400" />
+                    {net.activeSponsorsCount} Impulsor(es)
+                  </span>
                 </div>
-                <div className="mt-2 grid grid-cols-4 gap-1 text-center text-[10px]">
-                  {([1, 2, 3, 4] as const).map((m) => {
-                    const s = calculateGraduationSplit(c.monthlyAmountSoles, m, c.initialCommitmentPct);
-                    const done = c.currentMonth > m || c.status === "GRADUADO";
-                    const current = c.currentMonth === m && c.status !== "GRADUADO";
-                    return (
-                      <div
-                        key={m}
-                        className={`rounded-lg py-1 font-bold ${
-                          done
-                            ? "bg-emerald-500/25 text-emerald-200"
-                            : current
-                              ? "bg-amber-400 text-slate-950"
-                              : "bg-slate-900 text-slate-400"
-                        }`}
-                      >
-                        M{m}: {s.sponsorPct}/{s.memberPct}%
-                      </div>
-                    );
-                  })}
-                </div>
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400">
-                  <span>Proveedor: <strong className="text-slate-200">{c.providerName}</strong></span>
-                  {c.sponsorName && (
-                    <span className="inline-flex items-center gap-1 text-emerald-300">
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      {titles.sponsorTitle}: {c.sponsorName}
+
+                {/* Barra de cobertura del mes actual */}
+                <div className="mt-2">
+                  <div className="mb-1 flex justify-between text-[11px]">
+                    <span className="text-slate-300">
+                      Cubierto este mes:{" "}
+                      <strong className="text-emerald-300">
+                        {formatSoles(net.coveredThisMonthSoles)}
+                      </strong>{" "}
+                      / {formatSoles(net.monthlyTargetSoles)}
                     </span>
-                  )}
+                    <span className="font-bold text-amber-300">
+                      {net.isMonthFullyCovered
+                        ? "100% cubierto"
+                        : `Faltan ${formatSoles(net.remainingThisMonthSoles)}`}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-900">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-300"
+                      style={{ width: `${net.coveragePct}%` }}
+                    />
+                  </div>
+                </div>
+
+                {net.activeSponsors.length > 0 && (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {net.activeSponsors.map((sp) => (
+                      <span
+                        key={sp.id}
+                        className="rounded-lg bg-slate-900 px-2 py-0.5 text-[10px] text-slate-200 ring-1 ring-slate-700"
+                      >
+                        {sp.sponsorName}: <strong>S/ {sp.monthlyAmountSoles}/m</strong> ({sp.monthsCommitted}m)
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div className="mt-2 text-[11px] text-slate-400">
+                  Pago directo supervisado a: <strong className="text-slate-200">{c.providerName}</strong>
                 </div>
               </div>
 
@@ -139,40 +164,109 @@ export function Stage1GraduationSection() {
                   <Award className="h-4 w-4" />
                   Graduado a Etapa 2 (100% Autónomo)
                 </div>
-              ) : (
-                <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const res = sponsorGraduationCase(c.id, "UN_MES");
-                      setToast({ ok: res.ok, text: res.message });
-                    }}
-                    className="inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500 px-3 py-2 font-extrabold text-slate-950 hover:bg-emerald-400"
-                  >
-                    <HeartHandshake className="h-3.5 w-3.5" />
-                    Impulsar 1 mes
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const res = sponsorGraduationCase(c.id, "CICLO_COMPLETO");
-                      setToast({ ok: res.ok, text: res.message });
-                    }}
-                    className="rounded-xl bg-amber-400/20 px-3 py-2 font-extrabold text-amber-200 ring-1 ring-amber-400/40 hover:bg-amber-400 hover:text-slate-950"
-                  >
-                    Ciclo completo (4m)
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const res = sponsorGraduationCase(c.id, "APORTE_PARCIAL");
-                      setToast({ ok: res.ok, text: res.message });
-                    }}
-                    className="rounded-xl bg-slate-900 px-3 py-2 font-bold text-slate-200 ring-1 ring-slate-700 hover:bg-slate-800"
-                  >
-                    Aporte parcial
-                  </button>
+              ) : isJoinOpen ? (
+                <div className="mt-3 space-y-2.5 rounded-2xl border border-emerald-400/35 bg-slate-950/90 p-3">
+                  <div>
+                    <div className="mb-1 text-[11px] font-bold text-slate-300">
+                      1. Elige tu aporte mensual (S/):
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[20, 40, 80].map((val) => (
+                        <button
+                          key={val}
+                          type="button"
+                          onClick={() => setPledgeAmount(val)}
+                          className={`rounded-lg px-2.5 py-1.5 font-bold ${
+                            pledgeAmount === val
+                              ? "bg-emerald-500 text-slate-950"
+                              : "bg-slate-900 text-slate-200"
+                          }`}
+                        >
+                          S/ {val}
+                        </button>
+                      ))}
+                      {net.remainingThisMonthSoles > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setPledgeAmount(net.remainingThisMonthSoles)}
+                          className={`rounded-lg px-2.5 py-1.5 font-bold ${
+                            pledgeAmount === net.remainingThisMonthSoles
+                              ? "bg-amber-400 text-slate-950"
+                              : "bg-slate-900 text-amber-200"
+                          }`}
+                        >
+                          Completar (S/ {net.remainingThisMonthSoles})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="mb-1 text-[11px] font-bold text-slate-300">
+                      2. ¿Por cuántos meses deseas apoyar?
+                    </div>
+                    <div className="grid grid-cols-4 gap-1.5">
+                      {([1, 2, 3, 4] as const).map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          onClick={() => setPledgeMonths(m)}
+                          className={`rounded-lg py-1.5 font-bold ${
+                            pledgeMonths === m
+                              ? "bg-emerald-500 text-slate-950"
+                              : "bg-slate-900 text-slate-200"
+                          }`}
+                        >
+                          {m === 4 ? "4m (Ciclo)" : `${m} mes${m > 1 ? "es" : ""}`}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setOpenJoinCaseId(null)}
+                      className="flex-1 rounded-xl bg-slate-800 py-2 font-bold text-slate-200"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = sponsorGraduationCase(
+                          c.id,
+                          pledgeMonths === 4 ? "CICLO_COMPLETO" : "APORTE_PARCIAL",
+                          undefined,
+                          pledgeAmount,
+                          pledgeMonths
+                        );
+                        setToast({ ok: res.ok, text: res.message });
+                        setOpenJoinCaseId(null);
+                      }}
+                      className="flex-1 rounded-xl bg-emerald-500 py-2 font-extrabold text-slate-950 hover:bg-emerald-400"
+                    >
+                      Confirmar S/ {pledgeAmount}/m × {pledgeMonths}m
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPledgeAmount(
+                      net.remainingThisMonthSoles > 0
+                        ? Math.min(40, net.remainingThisMonthSoles)
+                        : 20
+                    );
+                    setPledgeMonths(2);
+                    setOpenJoinCaseId(c.id);
+                  }}
+                  className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                >
+                  <HeartHandshake className="h-4 w-4" />
+                  Unirme a la Red de Impulsores (desde S/ 20/mes)
+                </button>
               )}
             </article>
           );

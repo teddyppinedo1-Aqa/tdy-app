@@ -1,11 +1,13 @@
 import {
   GRADUATION_COMPLETION_BONUS_POINTS,
   calculateGraduationSplit,
+  calculateSponsorNetworkStatus,
   getBadgeTitles,
 } from "@/lib/graduation-engine";
 import { generateAuditHash } from "@/lib/utils";
 import type {
   BadgeTheme,
+  GraduationSponsorPledge,
   SponsorModality,
   TdyAppState,
   TdyUserProfile,
@@ -17,28 +19,73 @@ export function applySponsorGraduationCase(
   sponsorUser: TdyUserProfile,
   caseId: string,
   modality: SponsorModality,
-  customSponsorName?: string
+  customSponsorName?: string,
+  monthlyAmountSoles?: number,
+  monthsCommitted?: 1 | 2 | 3 | 4
 ): { ok: boolean; message: string; nextState?: TdyAppState } {
   const target = (state.graduationCases || []).find((c) => c.id === caseId);
   if (!target || target.status === "GRADUADO") {
     return { ok: false, message: "Este caso ya completó su graduación." };
   }
 
+  const split = calculateGraduationSplit(
+    target.monthlyAmountSoles,
+    target.currentMonth,
+    target.initialCommitmentPct
+  );
+  const currentNet = calculateSponsorNetworkStatus(
+    split.sponsorAmountSoles,
+    target.sponsors || [],
+    target.currentMonth
+  );
+
   const sponsorLabel = (customSponsorName || sponsorUser.fullName).trim();
-  const monthsAdded = modality === "CICLO_COMPLETO" ? 4 : 1;
+  const months: 1 | 2 | 3 | 4 =
+    monthsCommitted ?? (modality === "CICLO_COMPLETO" ? 4 : 1);
+  const amountPerMonth =
+    monthlyAmountSoles && monthlyAmountSoles > 0
+      ? monthlyAmountSoles
+      : currentNet.remainingThisMonthSoles > 0
+        ? currentNet.remainingThisMonthSoles
+        : 20;
+
   const nowIso = new Date().toISOString();
-  const auditHash = generateAuditHash(`SPONSOR|${caseId}|${modality}|${nowIso}`);
+  const auditHash = generateAuditHash(`SPONSOR|${caseId}|${amountPerMonth}|${months}|${nowIso}`);
   const titles = getBadgeTitles(target.badgeTheme, target.gender);
+
+  const newPledge: GraduationSponsorPledge = {
+    id: `plg-${Date.now()}`,
+    sponsorName: sponsorLabel,
+    monthlyAmountSoles: amountPerMonth,
+    monthsCommitted: months,
+    joinedMonth: Math.min(4, target.currentMonth) as 1 | 2 | 3 | 4,
+    joinedAt: nowIso.slice(0, 10),
+  };
+
+  const nextSponsors = [...(target.sponsors || []), newPledge];
+  const afterNet = calculateSponsorNetworkStatus(
+    split.sponsorAmountSoles,
+    nextSponsors,
+    target.currentMonth
+  );
+  const extraReserve = Math.max(0, afterNet.surplusToReserveSoles - currentNet.surplusToReserveSoles);
 
   const nextState: TdyAppState = {
     ...state,
+    solidarityReserveFundSoles: Number(
+      ((state.solidarityReserveFundSoles || 0) + extraReserve).toFixed(2)
+    ),
     graduationCases: (state.graduationCases || []).map((c) =>
       c.id === caseId
         ? {
             ...c,
-            sponsorName: sponsorLabel,
+            sponsorName:
+              nextSponsors.length > 1
+                ? `Red de ${nextSponsors.length} Impulsores`
+                : sponsorLabel,
             sponsorModality: modality,
-            sponsorFundedMonths: Math.min(4, c.sponsorFundedMonths + monthsAdded),
+            sponsorFundedMonths: Math.min(4, Math.max(c.sponsorFundedMonths, months)),
+            sponsors: nextSponsors,
             status: "EN_GRADUACION",
             providerProofRef: c.providerProofRef || `PROV-${auditHash.slice(-6)}`,
           }
@@ -49,8 +96,8 @@ export function applySponsorGraduationCase(
         id: `aud-${Date.now()}`,
         timestamp: nowIso.slice(0, 16).replace("T", " "),
         actorName: sponsorLabel,
-        eventType: "IMPULSO_GRADUAL_ETAPA1",
-        summary: `${sponsorLabel} activó apoyo (${modality}) para ${target.beneficiaryName} (${titles.stage1Title}). Pago directo supervisado a ${target.providerName}.`,
+        eventType: "RED_IMPULSORES_ETAPA1",
+        summary: `${sponsorLabel} se unió a la Red de Impulsores de ${target.beneficiaryName} (${titles.stage1Title}) con S/ ${amountPerMonth.toFixed(2)}/mes por ${months} mes(es).${extraReserve > 0 ? ` Excedente S/ ${extraReserve.toFixed(2)} al Fondo Solidario.` : ""}`,
         hash: auditHash,
       },
       ...state.auditLogs,
@@ -60,9 +107,9 @@ export function applySponsorGraduationCase(
   return {
     ok: true,
     message:
-      modality === "CICLO_COMPLETO"
-        ? `¡Gracias! Impulsaste el ciclo completo (4 meses) de ${target.beneficiaryName}. Recibirás los comprobantes de pago a ${target.providerName}.`
-        : `¡Gracias! Registraste tu aporte solidario para ${target.beneficiaryName}. TDY supervisará el gasto directo en ${target.providerName}.`,
+      extraReserve > 0
+        ? `¡Te uniste a la Red de Impulsores con S/ ${amountPerMonth.toFixed(2)}/mes × ${months}m! Como el mes ya estaba cubierto, S/ ${extraReserve.toFixed(2)} refuerza los siguientes meses / Fondo Solidario.`
+        : `¡Te uniste a la Red de Impulsores de ${target.beneficiaryName} con S/ ${amountPerMonth.toFixed(2)}/mes por ${months} mes(es)!`,
     nextState,
   };
 }
