@@ -21,7 +21,9 @@ export function applySponsorGraduationCase(
   modality: SponsorModality,
   customSponsorName?: string,
   monthlyAmountSoles?: number,
-  monthsCommitted?: 1 | 2 | 3 | 4
+  monthsCommitted?: 1 | 2 | 3 | 4,
+  isAnonymous: boolean = false,
+  isBrand: boolean = false
 ): { ok: boolean; message: string; nextState?: TdyAppState } {
   const target = (state.graduationCases || []).find((c) => c.id === caseId);
   if (!target || target.status === "GRADUADO") {
@@ -39,7 +41,9 @@ export function applySponsorGraduationCase(
     target.currentMonth
   );
 
-  const sponsorLabel = (customSponsorName || sponsorUser.fullName).trim();
+  const sponsorLabel = isAnonymous
+    ? "Impulsor Anónimo"
+    : (customSponsorName?.trim() || sponsorUser.fullName).trim();
   const months: 1 | 2 | 3 | 4 =
     monthsCommitted ?? (modality === "CICLO_COMPLETO" ? 4 : 1);
   const amountPerMonth =
@@ -56,6 +60,8 @@ export function applySponsorGraduationCase(
   const newPledge: GraduationSponsorPledge = {
     id: `plg-${Date.now()}`,
     sponsorName: sponsorLabel,
+    isAnonymous,
+    isBrand: !isAnonymous && isBrand,
     monthlyAmountSoles: amountPerMonth,
     monthsCommitted: months,
     joinedMonth: Math.min(4, target.currentMonth) as 1 | 2 | 3 | 4,

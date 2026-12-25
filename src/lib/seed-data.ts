@@ -692,7 +692,8 @@ export const INITIAL_TDY_STATE: TdyAppState = {
       sponsors: [
         {
           id: "plg-andrea-1",
-          sponsorName: "Andrea V. (Lima)",
+          sponsorName: "Botica Loreto Salud",
+          isBrand: true,
           monthlyAmountSoles: 80,
           monthsCommitted: 4,
           joinedMonth: 1,
@@ -700,7 +701,7 @@ export const INITIAL_TDY_STATE: TdyAppState = {
         },
         {
           id: "plg-carlos-2",
-          sponsorName: "Carlos R. (Iquitos)",
+          sponsorName: "Andrea V. (Lima)",
           monthlyAmountSoles: 40,
           monthsCommitted: 3,
           joinedMonth: 1,

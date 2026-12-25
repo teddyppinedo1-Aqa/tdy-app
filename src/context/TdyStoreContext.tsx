@@ -155,7 +155,9 @@ interface TdyStoreContextValue {
     modality: SponsorModality,
     customSponsorName?: string,
     monthlyAmountSoles?: number,
-    monthsCommitted?: 1 | 2 | 3 | 4
+    monthsCommitted?: 1 | 2 | 3 | 4,
+    isAnonymous?: boolean,
+    isBrand?: boolean
   ) => { ok: boolean; message: string };
   payGraduationMemberShare: (caseId: string) => { ok: boolean; message: string };
   updateUserIdentity: (badgeTheme: BadgeTheme, gender: UserGender) => void;
@@ -176,7 +178,31 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as TdyAppState;
         if (parsed?.users?.length) {
-          setState(parsed);
+          // Auto-merge seguro: inyecta nuevos perfiles demo (ej. Lucía Etapa 1) y graduationCases sin perder datos guardados
+          const existingIds = new Set(parsed.users.map((u) => u.id));
+          const seedById = new Map(INITIAL_TDY_STATE.users.map((u) => [u.id, u]));
+          const upgradedUsers = parsed.users.map((u) => {
+            const seed = seedById.get(u.id);
+            if (!seed) return u;
+            return {
+              ...seed,
+              ...u,
+              badgeTheme: u.badgeTheme ?? seed.badgeTheme,
+              gender: u.gender ?? seed.gender,
+              graduationStage: u.graduationStage ?? seed.graduationStage,
+            };
+          });
+          const missingSeedUsers = INITIAL_TDY_STATE.users.filter((u) => !existingIds.has(u.id));
+
+          setState({
+            ...INITIAL_TDY_STATE,
+            ...parsed,
+            users: [...upgradedUsers, ...missingSeedUsers],
+            graduationCases:
+              parsed.graduationCases && parsed.graduationCases.length > 0
+                ? parsed.graduationCases
+                : INITIAL_TDY_STATE.graduationCases,
+          });
         }
       }
     } catch {
@@ -865,7 +891,9 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
     modality: SponsorModality,
     customSponsorName?: string,
     monthlyAmountSoles?: number,
-    monthsCommitted?: 1 | 2 | 3 | 4
+    monthsCommitted?: 1 | 2 | 3 | 4,
+    isAnonymous?: boolean,
+    isBrand?: boolean
   ) => {
     const res = applySponsorGraduationCase(
       state,
@@ -874,7 +902,9 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
       modality,
       customSponsorName,
       monthlyAmountSoles,
-      monthsCommitted
+      monthsCommitted,
+      Boolean(isAnonymous),
+      Boolean(isBrand)
     );
     if (res.nextState) setState(res.nextState);
     return { ok: res.ok, message: res.message };

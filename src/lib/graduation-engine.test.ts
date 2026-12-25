@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   GRADUATION_COMPLETION_BONUS_POINTS,
   INITIAL_COMMITMENT_BONUS_POINTS,
+  buildSponsorLeaderboard,
   calculateGraduationSplit,
   calculateSponsorNetworkStatus,
+  evaluateSponsorImpactTier,
   getBadgeTitles,
 } from "./graduation-engine";
 
@@ -97,5 +99,62 @@ describe("TDY Motor de Graduación Etapa 1 & Vocabulario de Insignias (v2.2)", (
     expect(m3.activeSponsorsCount).toBe(1);
     expect(m3.isMonthFullyCovered).toBe(true);
     expect(m3.surplusToReserveSoles).toBe(0);
+  });
+
+  it("clasifica Sellos de Impacto (Bronce/Plata/Oro/Diamante) y construye Top de Impulsores con anónimos", () => {
+    expect(evaluateSponsorImpactTier(80, 0).tier).toBe("BRONCE");
+    expect(evaluateSponsorImpactTier(240, 0).tier).toBe("PLATA");
+    expect(evaluateSponsorImpactTier(640, 1).tier).toBe("ORO");
+    expect(evaluateSponsorImpactTier(1600, 2).tier).toBe("DIAMANTE");
+    expect(evaluateSponsorImpactTier(100, 4).tier).toBe("DIAMANTE");
+
+    const ranking = buildSponsorLeaderboard([
+      {
+        id: "c1",
+        beneficiaryUserId: "u1",
+        beneficiaryName: "Caso 1",
+        vertical: "MUJER_EMPRENDEDORA",
+        district: "Belén",
+        badgeTheme: "COMERCIO",
+        gender: "F",
+        needSummary: "Insumos",
+        monthlyAmountSoles: 160,
+        currentMonth: 2,
+        initialCommitmentPct: 20,
+        sponsorFundedMonths: 4,
+        memberPaidCurrentMonth: false,
+        providerName: "Prov 1",
+        status: "EN_GRADUACION",
+        utmSlug: "c1",
+        sponsors: [
+          {
+            id: "s1",
+            sponsorName: "Botica Loreto Salud",
+            isBrand: true,
+            monthlyAmountSoles: 200,
+            monthsCommitted: 4,
+            joinedMonth: 1,
+            joinedAt: "2026-12-01",
+          },
+          {
+            id: "s2",
+            sponsorName: "Impulsor Anónimo",
+            isAnonymous: true,
+            monthlyAmountSoles: 40,
+            monthsCommitted: 2,
+            joinedMonth: 1,
+            joinedAt: "2026-12-02",
+          },
+        ],
+      },
+    ]);
+
+    expect(ranking.length).toBe(2);
+    expect(ranking[0].displayName).toBe("Botica Loreto Salud");
+    expect(ranking[0].isBrand).toBe(true);
+    expect(ranking[0].badge.tier).toBe("ORO");
+    expect(ranking[1].displayName).toBe("Impulsor Anónimo");
+    expect(ranking[1].isAnonymous).toBe(true);
+    expect(ranking[1].badge.tier).toBe("BRONCE");
   });
 });

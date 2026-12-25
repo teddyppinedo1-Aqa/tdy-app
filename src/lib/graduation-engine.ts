@@ -1,5 +1,11 @@
 import { roundCurrency } from "./financial-engine";
-import type { BadgeTheme, GraduationSponsorPledge, UserGender } from "./types";
+import type {
+  BadgeTheme,
+  GraduationCaseRecord,
+  GraduationSponsorPledge,
+  SponsorImpactTier,
+  UserGender,
+} from "./types";
 
 export const INITIAL_COMMITMENT_BONUS_POINTS = 150;
 export const GRADUATION_COMPLETION_BONUS_POINTS = 250;
@@ -184,4 +190,116 @@ export function calculateSponsorNetworkStatus(
     surplusToReserveSoles,
     isMonthFullyCovered: remainingThisMonthSoles === 0,
   };
+}
+
+export interface SponsorImpactBadge {
+  tier: SponsorImpactTier;
+  label: string;
+  nextGoalLabel: string;
+}
+
+/**
+ * Categorización de Impacto para Impulsores y Marcas Aliadas (v2.2.2):
+ * - Bronce: S/ 20 – S/ 199
+ * - Plata: S/ 200 – S/ 599 o 1+ caso graduado
+ * - Oro: S/ 600 – S/ 1,499 o 2+ casos graduados
+ * - Diamante: S/ 1,500+ o 4+ casos graduados
+ */
+export function evaluateSponsorImpactTier(
+  totalCommittedSoles: number,
+  graduatedCasesCount: number = 0
+): SponsorImpactBadge {
+  const soles = Math.max(0, totalCommittedSoles);
+  const grads = Math.max(0, Math.floor(graduatedCasesCount));
+
+  if (soles >= 1500 || grads >= 4) {
+    return {
+      tier: "DIAMANTE",
+      label: "Diamante · Marca Transformadora",
+      nextGoalLabel: "Nivel máximo de impacto alcanzado",
+    };
+  }
+  if (soles >= 600 || grads >= 2) {
+    return {
+      tier: "ORO",
+      label: "Oro · Motor de Graduación",
+      nextGoalLabel: `A S/ ${Math.max(0, 1500 - soles).toFixed(0)} de Sello Diamante`,
+    };
+  }
+  if (soles >= 200 || grads >= 1) {
+    return {
+      tier: "PLATA",
+      label: "Plata · Aliado Solidario",
+      nextGoalLabel: `A S/ ${Math.max(0, 600 - soles).toFixed(0)} de Sello Oro`,
+    };
+  }
+  return {
+    tier: "BRONCE",
+    label: "Bronce · Impulsor Inicial",
+    nextGoalLabel: `A S/ ${Math.max(0, 200 - soles).toFixed(0)} de Sello Plata`,
+  };
+}
+
+export interface SponsorLeaderboardEntry {
+  key: string;
+  displayName: string;
+  isAnonymous: boolean;
+  isBrand: boolean;
+  totalCommittedSoles: number;
+  casesSupportedCount: number;
+  graduatedCasesCount: number;
+  badge: SponsorImpactBadge;
+}
+
+export function buildSponsorLeaderboard(
+  cases: GraduationCaseRecord[] = []
+): SponsorLeaderboardEntry[] {
+  const map = new Map<
+    string,
+    {
+      displayName: string;
+      isAnonymous: boolean;
+      isBrand: boolean;
+      totalCommittedSoles: number;
+      caseIds: Set<string>;
+      graduatedCaseIds: Set<string>;
+    }
+  >();
+
+  for (const c of cases) {
+    for (const sp of c.sponsors || []) {
+      const isAnon = Boolean(sp.isAnonymous) || sp.sponsorName.toLowerCase().includes("anónimo");
+      const key = isAnon ? `anon:${sp.id}` : `named:${sp.sponsorName.trim().toLowerCase()}`;
+      const existing = map.get(key) || {
+        displayName: isAnon ? "Impulsor Anónimo" : sp.sponsorName.trim(),
+        isAnonymous: isAnon,
+        isBrand: Boolean(sp.isBrand) && !isAnon,
+        totalCommittedSoles: 0,
+        caseIds: new Set<string>(),
+        graduatedCaseIds: new Set<string>(),
+      };
+
+      existing.totalCommittedSoles = roundCurrency(
+        existing.totalCommittedSoles + sp.monthlyAmountSoles * sp.monthsCommitted
+      );
+      existing.caseIds.add(c.id);
+      if (c.status === "GRADUADO") {
+        existing.graduatedCaseIds.add(c.id);
+      }
+      map.set(key, existing);
+    }
+  }
+
+  return Array.from(map.entries())
+    .map(([key, item]) => ({
+      key,
+      displayName: item.displayName,
+      isAnonymous: item.isAnonymous,
+      isBrand: item.isBrand,
+      totalCommittedSoles: item.totalCommittedSoles,
+      casesSupportedCount: item.caseIds.size,
+      graduatedCasesCount: item.graduatedCaseIds.size,
+      badge: evaluateSponsorImpactTier(item.totalCommittedSoles, item.graduatedCaseIds.size),
+    }))
+    .sort((a, b) => b.totalCommittedSoles - a.totalCommittedSoles);
 }

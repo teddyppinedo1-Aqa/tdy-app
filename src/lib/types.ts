@@ -10,6 +10,8 @@ export type GraduationStage = "ETAPA_1_IMPULSO" | "ETAPA_2_CREDITO";
 
 export type SponsorModality = "UN_MES" | "CICLO_COMPLETO" | "APORTE_PARCIAL";
 
+export type SponsorImpactTier = "BRONCE" | "PLATA" | "ORO" | "DIAMANTE";
+
 export type TdyCreditStatus =
   | "ACTIVO"
   | "MIEMBRO_DUPLA_DISUELTA"
@@ -316,6 +318,8 @@ export interface ImpactCaseRecord {
 export interface GraduationSponsorPledge {
   id: string;
   sponsorName: string;
+  isAnonymous?: boolean;
+  isBrand?: boolean;
   monthlyAmountSoles: number;
   monthsCommitted: 1 | 2 | 3 | 4;
   joinedMonth: 1 | 2 | 3 | 4;

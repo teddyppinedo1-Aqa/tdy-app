@@ -9,6 +9,7 @@ import {
   getBadgeTitles,
 } from "@/lib/graduation-engine";
 import { openPersonalizedAgreementPdf } from "@/lib/agreement-pdf";
+import { SponsorImpactRanking } from "@/components/SponsorImpactRanking";
 import { formatSoles } from "@/lib/utils";
 
 export function Stage1GraduationSection() {
@@ -17,6 +18,9 @@ export function Stage1GraduationSection() {
   const [openJoinCaseId, setOpenJoinCaseId] = useState<string | null>(null);
   const [pledgeAmount, setPledgeAmount] = useState<number>(40);
   const [pledgeMonths, setPledgeMonths] = useState<1 | 2 | 3 | 4>(2);
+  const [sponsorDisplayName, setSponsorDisplayName] = useState<string>("");
+  const [isAnonymousPledge, setIsAnonymousPledge] = useState<boolean>(false);
+  const [isBrandPledge, setIsBrandPledge] = useState<boolean>(false);
 
   const cases = state.graduationCases || [];
   if (cases.length === 0) return null;
@@ -223,6 +227,46 @@ export function Stage1GraduationSection() {
                     </div>
                   </div>
 
+                  <div className="space-y-2 border-t border-slate-800 pt-2">
+                    <div className="flex flex-wrap items-center gap-3">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-slate-200">
+                        <input
+                          type="checkbox"
+                          checked={isAnonymousPledge}
+                          onChange={(e) => {
+                            setIsAnonymousPledge(e.target.checked);
+                            if (e.target.checked) setIsBrandPledge(false);
+                          }}
+                          className="h-3.5 w-3.5 accent-emerald-500"
+                        />
+                        Mantenerme como Impulsor Anónimo
+                      </label>
+                      {!isAnonymousPledge && (
+                        <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-emerald-200">
+                          <input
+                            type="checkbox"
+                            checked={isBrandPledge}
+                            onChange={(e) => setIsBrandPledge(e.target.checked)}
+                            className="h-3.5 w-3.5 accent-emerald-500"
+                          />
+                          Soy Marca / Negocio Aliado
+                        </label>
+                      )}
+                    </div>
+                    {!isAnonymousPledge && (
+                      <input
+                        value={sponsorDisplayName}
+                        onChange={(e) => setSponsorDisplayName(e.target.value)}
+                        placeholder={
+                          isBrandPledge
+                            ? "Nombre de tu marca o negocio (ej. Botica Loreto)"
+                            : `Tu nombre público (default: ${currentUser.fullName.split(" ")[0]})`
+                        }
+                        className="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-xs text-white"
+                      />
+                    )}
+                  </div>
+
                   <div className="flex gap-2 pt-1">
                     <button
                       type="button"
@@ -237,9 +281,11 @@ export function Stage1GraduationSection() {
                         const res = sponsorGraduationCase(
                           c.id,
                           pledgeMonths === 4 ? "CICLO_COMPLETO" : "APORTE_PARCIAL",
-                          undefined,
+                          sponsorDisplayName,
                           pledgeAmount,
-                          pledgeMonths
+                          pledgeMonths,
+                          isAnonymousPledge,
+                          isBrandPledge
                         );
                         setToast({ ok: res.ok, text: res.message });
                         setOpenJoinCaseId(null);
@@ -272,6 +318,9 @@ export function Stage1GraduationSection() {
           );
         })}
       </div>
+
+      {/* Top Impulsores & Marcas con Propósito (Sellos Bronce / Plata / Oro / Diamante) */}
+      <SponsorImpactRanking />
     </section>
   );
 }
