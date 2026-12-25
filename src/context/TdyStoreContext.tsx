@@ -31,15 +31,23 @@ import {
   applyVerifiedLoanRequest,
 } from "@/context/tdy-security-actions";
 import { generateAuditHash, parseStandardCsv } from "@/lib/utils";
+import {
+  applyPayGraduationMemberShare,
+  applySponsorGraduationCase,
+  applyUpdateUserIdentity,
+} from "./tdy-graduation-actions";
 import type {
+  BadgeTheme,
   GroupCategory,
   LoanRecord,
   PaymentFrequency,
   PaymentRecord,
   PocReincorporationOption,
+  SponsorModality,
   TdyAppState,
   TdyUserProfile,
   TdyVertical,
+  UserGender,
   WalletProvider,
 } from "@/lib/types";
 
@@ -62,6 +70,9 @@ export interface RegisterClientInput {
   guardianFullName?: string;
   guardianDni?: string;
   guardianRelation?: string;
+  badgeTheme?: BadgeTheme;
+  gender?: UserGender;
+  initialCommitmentPct?: 0 | 10 | 20;
   receiptFileName: string;
   receiptSizeKb: number;
   socialDocFileName: string;
@@ -139,6 +150,13 @@ interface TdyStoreContextValue {
     proofRef: string,
     proofNote: string
   ) => { ok: boolean; message: string };
+  sponsorGraduationCase: (
+    caseId: string,
+    modality: SponsorModality,
+    customSponsorName?: string
+  ) => { ok: boolean; message: string };
+  payGraduationMemberShare: (caseId: string) => { ok: boolean; message: string };
+  updateUserIdentity: (badgeTheme: BadgeTheme, gender: UserGender) => void;
   resetDemoState: () => void;
 }
 
@@ -245,7 +263,7 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
       referralCode: `TDY-${input.dni.slice(-4)}`,
       referredByVipCode: input.referralVipCode?.trim() || undefined,
       speedScore: 100,
-      rewardPoints: 50,
+      rewardPoints: 50 + (input.initialCommitmentPct && input.initialCommitmentPct > 0 ? 150 : 0),
       socialConditionVerified: false,
       socialConditionLabel: "Evidencia cargada (< 80 KB) — Pendiente revisión Backoffice",
       isVerified: false,
@@ -257,6 +275,10 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
       semesterSocialBonusPoints: 0,
       completedAcceleratorIds: [],
       hasPunctualGroupRecord: true,
+      badgeTheme: input.badgeTheme || "AGUILA",
+      gender: input.gender || "F",
+      graduationStage: "ETAPA_1_IMPULSO",
+      initialCommitmentPct: input.initialCommitmentPct || 0,
       isMinorStudent: Boolean(input.isMinorStudent),
       legalGuardian:
         input.isMinorStudent && input.guardianFullName
@@ -836,6 +858,32 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
     setSeniorMode(false);
   };
 
+  const sponsorGraduationCase = (
+    caseId: string,
+    modality: SponsorModality,
+    customSponsorName?: string
+  ) => {
+    const res = applySponsorGraduationCase(
+      state,
+      currentUser,
+      caseId,
+      modality,
+      customSponsorName
+    );
+    if (res.nextState) setState(res.nextState);
+    return { ok: res.ok, message: res.message };
+  };
+
+  const payGraduationMemberShare = (caseId: string) => {
+    const res = applyPayGraduationMemberShare(state, currentUser, caseId);
+    if (res.nextState) setState(res.nextState);
+    return { ok: res.ok, message: res.message };
+  };
+
+  const updateUserIdentity = (badgeTheme: BadgeTheme, gender: UserGender) => {
+    setState((prev) => applyUpdateUserIdentity(prev, currentUser.id, badgeTheme, gender));
+  };
+
   return (
     <TdyStoreContext.Provider
       value={{
@@ -871,6 +919,9 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
         submitStudentGradeBonus,
         contributeToImpactCase,
         certifyImpactCasePayment,
+        sponsorGraduationCase,
+        payGraduationMemberShare,
+        updateUserIdentity,
         resetDemoState,
       }}
     >

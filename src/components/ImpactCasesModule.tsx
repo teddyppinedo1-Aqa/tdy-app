@@ -14,6 +14,7 @@ import {
 import { useTdyStore } from "@/context/TdyStoreContext";
 import { buildImpactShareUrl } from "@/lib/impact-engine";
 import { buildWhatsAppLink, formatSoles } from "@/lib/utils";
+import { Stage1GraduationSection } from "@/components/Stage1GraduationSection";
 import type { ImpactCaseRecord, WalletProvider } from "@/lib/types";
 
 const VERTICAL_LABEL = {
@@ -75,6 +76,9 @@ export function ImpactCasesModule() {
 
   return (
     <div className="space-y-6">
+      {/* v2.2: Etapa 1 — Impulso Gradual (Alianza Impulsor + Miembro en Despegue) */}
+      <Stage1GraduationSection />
+
       {/* Cabecera de Transparencia Radical */}
       <section className="cred-card rounded-3xl p-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">

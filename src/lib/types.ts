@@ -2,6 +2,14 @@
 
 export type VipAmbassadorTier = "BRONCE" | "PLATA" | "ORO";
 
+export type BadgeTheme = "AGUILA" | "HONOR" | "COMERCIO";
+
+export type UserGender = "F" | "M";
+
+export type GraduationStage = "ETAPA_1_IMPULSO" | "ETAPA_2_CREDITO";
+
+export type SponsorModality = "UN_MES" | "CICLO_COMPLETO" | "APORTE_PARCIAL";
+
 export type TdyCreditStatus =
   | "ACTIVO"
   | "MIEMBRO_DUPLA_DISUELTA"
@@ -101,6 +109,11 @@ export interface TdyUserProfile {
   // v2.0: Consentimiento auditado de Guía y Acuerdo PDF
   agreementPdfVersion?: string;
   agreementAcceptedAt?: string;
+  // v2.2: Identidad de Insignia (Águila / Honor / Comercio) + Género + Etapa 1/2
+  badgeTheme?: BadgeTheme;
+  gender?: UserGender;
+  graduationStage?: GraduationStage;
+  initialCommitmentPct?: 0 | 10 | 20;
 }
 
 export interface LoanRecord {
@@ -300,6 +313,28 @@ export interface ImpactCaseRecord {
   videoLinkUrl?: string;
 }
 
+export interface GraduationCaseRecord {
+  id: string;
+  beneficiaryUserId: string;
+  beneficiaryName: string;
+  vertical: TdyVertical;
+  district: string;
+  badgeTheme: BadgeTheme;
+  gender: UserGender;
+  needSummary: string;
+  monthlyAmountSoles: number;
+  currentMonth: 1 | 2 | 3 | 4 | 5; // 5 = Graduado a Etapa 2
+  initialCommitmentPct: 0 | 10 | 20;
+  sponsorName?: string;
+  sponsorModality?: SponsorModality;
+  sponsorFundedMonths: number;
+  memberPaidCurrentMonth: boolean;
+  providerName: string;
+  providerProofRef?: string;
+  status: "BUSCANDO_IMPULSOR" | "EN_GRADUACION" | "GRADUADO";
+  utmSlug: string;
+}
+
 export interface TdyAppState {
   users: TdyUserProfile[];
   loans: LoanRecord[];
@@ -313,6 +348,8 @@ export interface TdyAppState {
   redeemedVoucherCodes: { userId: string; voucherId: string; code: string; redeemedAt: string }[];
   impactCases: ImpactCaseRecord[];
   impactContributions: ImpactContribution[];
+  // v2.2: Etapa 1 — Impulso Gradual (Alianza Impulsor + Miembro en Despegue)
+  graduationCases: GraduationCaseRecord[];
   solidarityReserveFundSoles: number; // Excedente > 100% meta para mes siguiente
   // v1.3: Configuración antifraude, videos Google Drive y solidaridad grupal
   strictPilotVideoMode: boolean;

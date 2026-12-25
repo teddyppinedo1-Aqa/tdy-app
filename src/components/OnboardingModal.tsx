@@ -9,7 +9,13 @@ import {
   openPersonalizedAgreementPdf,
 } from "@/lib/agreement-pdf";
 import { compressImageUnder80KB } from "@/lib/utils";
-import type { PaymentFrequency, TdyVertical, WalletProvider } from "@/lib/types";
+import type {
+  BadgeTheme,
+  PaymentFrequency,
+  TdyVertical,
+  UserGender,
+  WalletProvider,
+} from "@/lib/types";
 
 export function OnboardingModal({
   open,
@@ -42,6 +48,9 @@ export function OnboardingModal({
   const [guardianFullName, setGuardianFullName] = useState("");
   const [guardianDni, setGuardianDni] = useState("");
   const [guardianRelation, setGuardianRelation] = useState("Madre / Padre");
+  const [badgeTheme, setBadgeTheme] = useState<BadgeTheme>("AGUILA");
+  const [gender, setGender] = useState<UserGender>("F");
+  const [initialCommitmentPct, setInitialCommitmentPct] = useState<0 | 10 | 20>(10);
 
   const [receiptInfo, setReceiptInfo] = useState<{ name: string; kb: number }>({
     name: "recibo_luz_iquitos_simulado.jpg",
@@ -101,6 +110,9 @@ export function OnboardingModal({
       guardianFullName: isMinorStudent ? guardianFullName : undefined,
       guardianDni: isMinorStudent ? guardianDni : undefined,
       guardianRelation: isMinorStudent ? guardianRelation : undefined,
+      badgeTheme,
+      gender,
+      initialCommitmentPct,
       receiptFileName: receiptInfo.name,
       receiptSizeKb: receiptInfo.kb,
       socialDocFileName: socialDocInfo.name,
@@ -300,6 +312,80 @@ export function OnboardingModal({
                   className="w-full rounded-xl border border-emerald-500/30 bg-slate-950 px-3 py-2 text-white"
                 />
               </label>
+            </div>
+
+            {/* Selector de Estilo de Insignia + Género + Compromiso Inicial (v2.2) */}
+            <div className="rounded-2xl border border-emerald-500/25 bg-slate-950/75 p-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-bold text-emerald-300">
+                  Elige tu Estilo de Insignia y Género
+                </span>
+                <div className="flex gap-1.5">
+                  {(
+                    [
+                      { id: "F" as const, label: "Femenino" },
+                      { id: "M" as const, label: "Masculino" },
+                    ]
+                  ).map((g) => (
+                    <button
+                      key={g.id}
+                      type="button"
+                      onClick={() => setGender(g.id)}
+                      className={`rounded-lg px-2.5 py-1 font-bold ${
+                        gender === g.id
+                          ? "bg-emerald-500 text-slate-950"
+                          : "bg-slate-900 text-slate-300"
+                      }`}
+                    >
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="mt-2.5 grid gap-2 sm:grid-cols-3">
+                {[
+                  { id: "AGUILA" as const, title: "Águila", sub: "Aguilucho → Águila → Bandada" },
+                  { id: "HONOR" as const, title: "Honor", sub: "Cadete → Oficial → Escuadrón" },
+                  { id: "COMERCIO" as const, title: "Comercio", sub: "Calichín → Minorista → Gremio" },
+                ].map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setBadgeTheme(t.id)}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      badgeTheme === t.id
+                        ? "border-emerald-400 bg-emerald-500/20 text-white"
+                        : "border-slate-800 bg-slate-900/70 text-slate-300"
+                    }`}
+                  >
+                    <div className="font-extrabold">{t.title}</div>
+                    <div className="mt-0.5 text-[11px] opacity-80">{t.sub}</div>
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-2.5">
+                <span className="text-slate-300">
+                  Compromiso Inicial Mes 1 (opcional, suma +150 pts):
+                </span>
+                <div className="flex gap-1.5">
+                  {([0, 10, 20] as const).map((pct) => (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setInitialCommitmentPct(pct)}
+                      className={`rounded-lg px-2.5 py-1 font-bold ${
+                        initialCommitmentPct === pct
+                          ? "bg-amber-400 text-slate-950"
+                          : "bg-slate-900 text-slate-300"
+                      }`}
+                    >
+                      {pct === 0 ? "0%" : `${pct}%`}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">

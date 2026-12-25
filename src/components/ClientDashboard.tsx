@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Award,
+  BookOpen,
   ChevronDown,
   ChevronUp,
   HeartHandshake,
@@ -23,6 +24,8 @@ import {
   generateLoanSummarySheet,
   roundUpToTen,
 } from "@/lib/financial-engine";
+import { calculateGraduationSplit, getBadgeTitles } from "@/lib/graduation-engine";
+import { openPersonalizedAgreementPdf } from "@/lib/agreement-pdf";
 import { buildWhatsAppLink, formatSoles } from "@/lib/utils";
 import { GroupSolidarityBanner } from "@/components/GroupSolidarityBanner";
 import { LoanVerificationModal } from "@/components/LoanVerificationModal";
@@ -64,7 +67,8 @@ export function ClientDashboard({
   onGoToPoc: () => void;
   onGoToRanking: () => void;
 }) {
-  const { state, currentUser, requestBridgeLoan, prepayLoan } = useTdyStore();
+  const { state, currentUser, requestBridgeLoan, prepayLoan, payGraduationMemberShare } =
+    useTdyStore();
 
   const [requestedAmount, setRequestedAmount] = useState<number>(
     Math.min(currentUser.currentCreditLimit, Math.max(50, currentUser.currentCreditLimit))
@@ -125,6 +129,20 @@ export function ClientDashboard({
 
   const badge = HUMAN_STATUS[currentUser.creditStatus];
   const firstName = currentUser.fullName.split(" ")[0];
+  const titles = getBadgeTitles(currentUser.badgeTheme || "AGUILA", currentUser.gender || "F");
+  const myStage1Case = useMemo(
+    () =>
+      (state.graduationCases || []).find(
+        (c) => c.beneficiaryUserId === currentUser.id && c.status !== "GRADUADO"
+      ),
+    [state.graduationCases, currentUser.id]
+  );
+  const isStage1 = currentUser.graduationStage === "ETAPA_1_IMPULSO" && Boolean(myStage1Case);
+  const displayBadgeLabel = isStage1
+    ? `${titles.stage1Title} · Etapa 1`
+    : vipEval
+      ? `${titles.vipTitle} (${vipEval.tier})`
+      : `${titles.stage2Title} · ${badge.label}`;
 
   const triggerToast = (ok: boolean, text: string) => {
     setToast({ ok, text });
@@ -157,19 +175,117 @@ export function ClientDashboard({
           <div>
             <p className="text-sm text-slate-300">Hola, {firstName}</p>
             <h2 className="text-xl font-extrabold text-white">
-              {activeLoan ? "Tu préstamo actual" : "Tu crédito disponible"}
+              {isStage1
+                ? "Tu Impulso Gradual (Etapa 1)"
+                : activeLoan
+                  ? "Tu préstamo actual"
+                  : "Tu crédito disponible"}
             </h2>
           </div>
           <span
             className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ring-1 ${badge.tone}`}
           >
             <ShieldCheck className="h-3.5 w-3.5" />
-            {vipEval ? vipEval.tierLabel : badge.label}
+            {displayBadgeLabel}
           </span>
         </div>
 
-        {/* Estado A: Tiene préstamo vigente -> 1 solo foco: cuánto falta y botón PAGAR */}
-        {activeLoan ? (
+        {/* Estado Etapa 1: Impulso Gradual (Rampa 100/0 -> 75/25 -> 50/50 -> 25/75 -> 0/100) */}
+        {isStage1 && myStage1Case ? (
+          (() => {
+            const split = calculateGraduationSplit(
+              myStage1Case.monthlyAmountSoles,
+              myStage1Case.currentMonth,
+              myStage1Case.initialCommitmentPct
+            );
+            return (
+              <div className="mt-5 space-y-4">
+                <div className="flex items-end justify-between">
+                  <div>
+                    <div className="text-xs text-slate-400">Tu parte este mes ({split.memberPct}%)</div>
+                    <div className="text-4xl font-black tracking-tight text-white">
+                      {formatSoles(split.memberAmountSoles)}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-xs text-slate-400">
+                      {titles.sponsorTitle} cubre ({split.sponsorPct}%)
+                    </div>
+                    <div className="text-lg font-extrabold text-emerald-300">
+                      {formatSoles(split.sponsorAmountSoles)}
+                    </div>
+                    <div className="text-[11px] text-slate-400">Mes {myStage1Case.currentMonth} de 4</div>
+                  </div>
+                </div>
+
+                {/* Rampa visual simple */}
+                <div className="grid grid-cols-4 gap-1.5 text-center text-[11px]">
+                  {([1, 2, 3, 4] as const).map((m) => {
+                    const s = calculateGraduationSplit(
+                      myStage1Case.monthlyAmountSoles,
+                      m,
+                      myStage1Case.initialCommitmentPct
+                    );
+                    const done = myStage1Case.currentMonth > m;
+                    const current = myStage1Case.currentMonth === m;
+                    return (
+                      <div
+                        key={m}
+                        className={`rounded-xl py-1.5 font-bold ${
+                          done
+                            ? "bg-emerald-500/25 text-emerald-200"
+                            : current
+                              ? "bg-emerald-500 text-slate-950"
+                              : "bg-slate-900 text-slate-400"
+                        }`}
+                      >
+                        M{m} · {s.memberPct}%
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    const res = payGraduationMemberShare(myStage1Case.id);
+                    triggerToast(res.ok, res.message);
+                  }}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-3.5 text-base font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400"
+                >
+                  <Zap className="h-5 w-5" />
+                  Pagar mi parte ({formatSoles(split.memberAmountSoles)})
+                </button>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                  <span>
+                    Proveedor verificado: <strong className="text-white">{myStage1Case.providerName}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      openPersonalizedAgreementPdf(
+                        {
+                          fullName: currentUser.fullName,
+                          dni: currentUser.dni,
+                          vertical: currentUser.vertical,
+                          district: currentUser.district,
+                          walletProvider: currentUser.walletProvider,
+                          walletPhone: currentUser.walletPhone,
+                        },
+                        "etapa1"
+                      )
+                    }
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-300 hover:underline"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Ver Guía PDF (Secc. 1.5)
+                  </button>
+                </div>
+              </div>
+            );
+          })()
+        ) : activeLoan ? (
           (() => {
             const totalFull = Number(
               (activeLoan.principalAmount * (1 + activeLoan.temRate)).toFixed(2)

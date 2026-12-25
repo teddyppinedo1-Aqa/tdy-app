@@ -5,11 +5,12 @@ import { Eye, RotateCcw, UserPlus, Users } from "lucide-react";
 import { useTdyStore } from "@/context/TdyStoreContext";
 
 const DEMO_PROFILES = [
-  { id: "u-rosaura", label: "Rosaura (Emprendedora)" },
-  { id: "u-disuelta-elena", label: "Elena (Sin grupo — Historial protegido)" },
-  { id: "u-diego-poc", label: "Diego (Estudiante — Reincorporación)" },
-  { id: "u-aurelio-60", label: "Don Aurelio (+60 Lectura Fácil)" },
-  { id: "u-marisol-vip", label: "Marisol (Embajadora Plata VIP)" },
+  { id: "u-rosaura", label: "Rosaura (Etapa 2 · Águila)" },
+  { id: "u-etapa1-lucia", label: "Lucía (Etapa 1 · Calichín 20%)" },
+  { id: "u-disuelta-elena", label: "Elena (Escudo de Historial)" },
+  { id: "u-diego-poc", label: "Diego (Estudiante · Reincorporación)" },
+  { id: "u-aurelio-60", label: "Don Aurelio (+60 · Oficial)" },
+  { id: "u-marisol-vip", label: "Marisol (Empresaria Líder VIP)" },
   { id: "u-admin-tdy", label: "Admin Backoffice (Escritorio)" },
 ];
 

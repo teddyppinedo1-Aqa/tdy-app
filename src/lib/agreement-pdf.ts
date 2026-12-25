@@ -2,10 +2,11 @@ import { STANDARD_PILOT_LADDER, MINOR_STUDENT_MAX_CAP } from "./financial-engine
 import { buildWhatsAppLink } from "./utils";
 import type { TdyVertical, WalletProvider } from "./types";
 
-export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v2.1";
+export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v2.2";
 
 export type AgreementSectionId =
   | "reglas"
+  | "etapa1"
   | "escala"
   | "co-aprobacion"
   | "rescate"
@@ -113,6 +114,15 @@ export function openPersonalizedAgreementPdf(
       <li><strong>Siempre ves el costo en soles antes de aceptar:</strong> respetamos el tope legal del Perú (Ley 31143 / BCRP: máximo 6.48 % mensual). Al pagar puntual tu tasa baja progresivamente hasta el <strong>piso mínimo de 5.00 % mensual</strong>.</li>
       <li><strong>1 día de gracia sin recargo:</strong> si tienes un inconveniente de señal o billetera, tienes 1 día adicional sin costo. Desde el día 2 aplica únicamente la mora legal BCRP (≤ 0.97 % mensual).</li>
       <li><strong>Pago anticipado sin penalidad:</strong> si pagas antes de los 30 días, solo pagas el interés de los días realmente usados.</li>
+    </ul>
+  </div>
+
+  <div id="etapa1" class="${hl("etapa1")}">
+    <h2>Sección 1.5 · Etapa 1: Impulso Gradual y Graduación TDY (Sin Asistencialismo)</h2>
+    <ul>
+      <li><strong>Modelo de 2 Etapas:</strong> en la <strong>Etapa 1 (Impulso Gradual)</strong>, un Impulsor (Aporte Solidario / Mecenazgo sin retorno financiero) cubre el despegue pagando directo a proveedores verificados por TDY, con rampa decreciente: <strong>Mes 1: 100/0%</strong> (u <strong>90/10% – 80/20%</strong> con <em>Compromiso Inicial</em> +150 pts), <strong>Mes 2: 75/25%</strong>, <strong>Mes 3: 50/50%</strong>, <strong>Mes 4: 25/75%</strong>.</li>
+      <li><strong>Graduación al 100% (Mes 5):</strong> al completar los 4 meses, el miembro asciende (<em>Aguilucho → Águila</em>, <em>Cadete → Oficial</em> o <em>Calichín → Minorista</em>) y pasa a la <strong>Etapa 2 (Crédito Solidario)</strong>; el Impulsor recibe su Certificado de Graduación y queda libre para apoyar a otra persona.</li>
+      <li><strong>Transparencia de Redes Sociales:</strong> el 100% de los ingresos por monetización o patrocinios de los videos de impacto se destina exclusivamente al fondo solidario de la Asociación Civil TDY.</li>
     </ul>
   </div>
 
