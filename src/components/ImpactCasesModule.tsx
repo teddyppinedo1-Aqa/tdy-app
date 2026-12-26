@@ -79,27 +79,21 @@ export function ImpactCasesModule() {
       {/* v2.2: Etapa 1 — Impulso Gradual (Alianza Impulsor + Miembro en Despegue) */}
       <Stage1GraduationSection />
 
-      {/* Cabecera de Transparencia Radical */}
-      <section className="cred-card rounded-3xl p-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
-              <Heart className="h-4 w-4" />
-              Casos de Impacto TDY — Micro-Crowdfunding Auditado (0% Comisión)
-            </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-white">
-              3 Casos Mensuales Verificados en Campo (1 por Vertical)
-            </h2>
-            <p className="mt-1 max-w-2xl text-xs text-slate-300">
-              <strong>Pago directo etiquetado:</strong> TDY paga directamente el recibo o proveedor y envía al mecenas la captura certificada del pago (<strong>100% de tu aporte va al caso</strong> en cuenta separada ONG). Cumple Ley 29733: cero rostros ni datos sensibles de menores.
-            </p>
-          </div>
-          <div className="rounded-2xl bg-slate-950/90 px-4 py-3 text-xs ring-1 ring-amber-400/35">
-            <div className="text-slate-400">Fondo Solidario (Excedentes &gt; 100%)</div>
-            <div className="mt-0.5 text-xl font-black text-amber-300">
-              {formatSoles(state.solidarityReserveFundSoles || 0)}
-            </div>
-            <div className="text-[11px] text-slate-400">Reservado para casos del próximo mes</div>
+      {/* Cabecera compacta de Casos Directos */}
+      <section className="cred-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-4">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-300">
+            <Heart className="h-4 w-4" />
+            Casos Directos (0% comisión) *
+          </span>
+          <h2 className="mt-0.5 text-base font-extrabold text-white">
+            Pago directo a proveedores
+          </h2>
+        </div>
+        <div className="rounded-2xl bg-slate-950/90 px-3.5 py-2 text-xs ring-1 ring-amber-400/35">
+          <div className="text-[11px] text-slate-400">Fondo Solidario</div>
+          <div className="text-base font-black text-amber-300">
+            {formatSoles(state.solidarityReserveFundSoles || 0)}
           </div>
         </div>
       </section>
@@ -116,8 +110,8 @@ export function ImpactCasesModule() {
         </div>
       )}
 
-      {/* 3 Casos Mensuales Activos */}
-      <div className="grid gap-5 lg:grid-cols-3">
+      {/* 3 Casos Mensuales Activos (1 columna limpia en vista Mobile-First) */}
+      <div className="grid gap-4">
         {activeCases.map((c) => {
           const pct = Math.min(100, Math.round((c.raisedSoles / c.goalSoles) * 100));
           const caseContribs = (state.impactContributions || []).filter(

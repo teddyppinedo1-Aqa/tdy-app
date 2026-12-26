@@ -113,31 +113,31 @@ export function PocMatchmakingModule() {
         </div>
       )}
 
-      {/* Selector de sub-módulos: Bolsa de Re-emparejamiento Limpio (S1-S4) vs Matchmaking POC */}
-      <div className="flex flex-wrap gap-2">
+      {/* Selector simple de sub-módulos */}
+      <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
           onClick={() => setSubTab("BOLSA_LIMPIA")}
-          className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-xs font-extrabold transition ${
             subTab === "BOLSA_LIMPIA"
               ? "bg-sky-400 text-slate-950 shadow-sm"
               : "bg-slate-900 text-sky-200 ring-1 ring-sky-400/30 hover:bg-slate-800"
           }`}
         >
           <Users className="h-4 w-4" />
-          Bolsa de Re-emparejamiento Limpio &amp; Puente (S1–S4)
+          Buscar Compañero
         </button>
         <button
           type="button"
           onClick={() => setSubTab("POC_LCCR")}
-          className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-extrabold transition ${
+          className={`inline-flex items-center justify-center gap-1.5 rounded-2xl px-3 py-2.5 text-xs font-extrabold transition ${
             subTab === "POC_LCCR"
               ? "bg-amber-400 text-slate-950 shadow-sm"
               : "bg-slate-900 text-amber-200 ring-1 ring-amber-400/30 hover:bg-slate-800"
           }`}
         >
           <Handshake className="h-4 w-4" />
-          Reincorporación POC (LCCR A/B/C) &amp; Mentoría VIP
+          Reincorporación *
         </button>
       </div>
 
@@ -146,52 +146,45 @@ export function PocMatchmakingModule() {
         <CleanRematchSection onFeedback={(fb) => setFeedback(fb)} />
       )}
 
-      {/* Centro de Emparejamiento Voluntario POC (1.ª Incidencia — 3 Opciones LCCR) */}
-      {subTab === "POC_LCCR" && <section className="cred-card rounded-3xl p-6">
-        <div className="flex flex-col justify-between gap-3 md:flex-row md:items-center">
+      {/* Reincorporación voluntaria compacta */}
+      {subTab === "POC_LCCR" && <section className="cred-card rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
               <Handshake className="h-4 w-4" />
-              Centro de Emparejamiento Voluntario — 1.ª Incidencia (POC)
+              Reincorporación Voluntaria *
             </span>
-            <h2 className="mt-1 text-xl font-extrabold text-white">
-              Línea de Crédito Consolidada con Respaldo (LCCR)
+            <h2 className="mt-0.5 text-lg font-extrabold text-white">
+              Elige un Aval Solidario (S/ 50 base)
             </h2>
-            <p className="mt-1 text-xs text-slate-300">
-              TDY sugiere candidatos voluntarios, pero <strong>nunca obliga a nadie a avalar</strong>.
-              El desembolso consolidado sale 100% a nombre del <strong>Titular Garante</strong>,
-              sumando su cupo + S/ 50 del <strong>Participante en Observación Crediticia (POC)</strong>.
-            </p>
           </div>
-          <div className="rounded-2xl bg-slate-950/90 px-4 py-2.5 text-xs ring-1 ring-amber-400/30">
-            <div className="text-slate-400">POC en reincorporación:</div>
-            <div className="font-bold text-amber-200">{pocUser.fullName}</div>
-            <div className="text-[11px] text-slate-400">Ciclo de observación: 4 meses (S/ 50 base)</div>
+          <div className="rounded-xl bg-slate-950/90 px-3 py-1.5 text-xs ring-1 ring-amber-400/30">
+            <span className="font-bold text-amber-200">{pocUser.fullName.split(" ")[0]}</span> · 4 meses
           </div>
         </div>
 
-        {/* Selector de las 3 Opciones Oficiales */}
-        <div className="mt-5 grid gap-3 md:grid-cols-3">
+        {/* Selector compacto de las 3 Opciones */}
+        <div className="mt-4 grid gap-2.5 sm:grid-cols-3">
           {[
             {
               id: "OPCION_A_CLIENTE_NUEVO" as const,
-              title: "Opción A — Cliente Nuevo",
-              lccr: "LCCR = S/ 100 (S/ 50 + S/ 50)",
-              desc: "Desembolso al Cliente Nuevo. Si cumplen puntuales, el Cliente Nuevo avanza normal sin sanción.",
+              title: "Opción A · Nuevo",
+              lccr: "Total S/ 100",
+              desc: "Respaldo mutuo inicial *",
               badge: null,
             },
             {
               id: "OPCION_B_DUPLA_DISUELTA" as const,
-              title: "Opción B — Miembro Dupla Disuelta",
-              lccr: "LCCR = Cupo vigente + S/ 50",
-              desc: "Alianza con usuario activo cuya dupla anterior se disolvió sin mora. Mantiene su progresión.",
+              title: "Opción B · Sin Grupo",
+              lccr: "Cupo + S/ 50",
+              desc: "Con buen pagador *",
               badge: null,
             },
             {
               id: "OPCION_C_APADRINAMIENTO_VIP" as const,
-              title: "Opción C — Apadrinamiento VIP",
-              lccr: "LCCR = Cupo VIP + S/ 50 (máx. S/ 1,050)",
-              desc: "Si el POC cumple todo el ciclo con conformidad interna, el Cliente VIP gana DOBLE puntaje para el Top 10%.",
+              title: "Opción C · Embajador",
+              lccr: "Cupo VIP + S/ 50",
+              desc: "Doble puntos al VIP *",
               badge: "RECOMENDADA",
             },
           ].map((opt) => (

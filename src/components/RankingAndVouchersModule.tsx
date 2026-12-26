@@ -35,20 +35,17 @@ export function RankingAndVouchersModule() {
       {/* Idea 1 (Agente 5): Aceleradores de Puntos Equitativos */}
       <PointAcceleratorsSection />
 
-      {/* Ranking de Velocidad y Vitrina de Sorteos (> 10 grupos) */}
-      <section className="cred-card rounded-3xl p-6">
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+      {/* Ranking de Velocidad y Sorteos */}
+      <section className="cred-card rounded-3xl p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
               <Trophy className="h-4 w-4" />
-              Gamificación Estilo CRED — Ranking de Velocidad y Sorteos
+              Ranking y Sorteos
             </span>
-            <h2 className="mt-1 text-xl font-extrabold text-white">
-              Premio 1.er Puesto + Sorteo Top 10% Puntual
+            <h2 className="mt-0.5 text-lg font-extrabold text-white">
+              1.er Puesto + Top 10% Puntual *
             </h2>
-            <p className="text-xs text-slate-300">
-              Regla oficial TDY: el Premio Especial y el Sorteo del Top 10% se activan automáticamente cuando la categoría supera <strong>10 grupos activos (&gt; 10)</strong>.
-            </p>
           </div>
           <div className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((c) => (
@@ -56,7 +53,7 @@ export function RankingAndVouchersModule() {
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCat(c.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                className={`rounded-xl px-2.5 py-1.5 text-xs font-bold transition ${
                   selectedCat === c.id
                     ? "bg-emerald-500 text-slate-950"
                     : "bg-slate-900 text-slate-300 hover:bg-slate-800"
@@ -68,41 +65,31 @@ export function RankingAndVouchersModule() {
           </div>
         </div>
 
-        {/* Estado del Umbral > 10 Grupos */}
+        {/* Estado compacto del Umbral */}
         <div
-          className={`mt-5 rounded-2xl border p-4 ${
+          className={`mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border p-3.5 text-xs ${
             eligibility.isEligible
               ? "border-amber-400/40 bg-amber-400/10"
               : "border-slate-700 bg-slate-950/80"
           }`}
         >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              {eligibility.isEligible ? (
-                <Award className="h-6 w-6 text-amber-300" />
-              ) : (
-                <Lock className="h-6 w-6 text-slate-400" />
-              )}
-              <div>
-                <div className="text-sm font-extrabold text-white">
-                  {eligibility.isEligible
-                    ? `¡SORTEO ACTIVO! ${eligibility.activeGroupsCount} grupos activos (> 10)`
-                    : `Sorteo en preparación (${eligibility.activeGroupsCount}/11 grupos activos)`}
-                </div>
-                <div className="text-xs text-slate-300">
-                  {eligibility.isEligible && eligibility.firstPlaceGroup
-                    ? `Líder actual 1.er Puesto: ${eligibility.firstPlaceGroup.groupName} (${eligibility.firstPlaceGroup.avgSpeedHours} h promedio)`
-                    : `Faltan ${eligibility.groupsNeededToUnlock} grupos activos más en esta categoría para desbloquear el Premio 1.er Puesto y el Top 10%.`}
-                </div>
-              </div>
-            </div>
-
-            {eligibility.isEligible && (
-              <span className="rounded-full bg-amber-400 px-3 py-1 text-xs font-black text-slate-950">
-                Pool Top 10%: {eligibility.top10PercentPool.length} grupo(s) clasificado(s)
-              </span>
+          <div className="flex items-center gap-2">
+            {eligibility.isEligible ? (
+              <Award className="h-5 w-5 shrink-0 text-amber-300" />
+            ) : (
+              <Lock className="h-5 w-5 shrink-0 text-slate-400" />
             )}
+            <span className="font-bold text-white">
+              {eligibility.isEligible
+                ? `Sorteo activo (${eligibility.activeGroupsCount} grupos) · Líder: ${eligibility.firstPlaceGroup?.groupName ?? "-"}`
+                : `Faltan ${eligibility.groupsNeededToUnlock} grupos para activar sorteo (${eligibility.activeGroupsCount}/11)`}
+            </span>
           </div>
+          {eligibility.isEligible && (
+            <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-black text-slate-950">
+              Top 10%: {eligibility.top10PercentPool.length} grupo(s)
+            </span>
+          )}
         </div>
 
         {/* Tabla de Ranking */}

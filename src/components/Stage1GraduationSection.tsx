@@ -45,9 +45,9 @@ export function Stage1GraduationSection() {
         <div>
           <span className="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300">
             <TrendingUp className="h-4 w-4" />
-            Etapa 1 · Red de Impulsores (Impulso Compartido)
+            Etapa 1 · Red de Impulsores *
           </span>
-          <h2 className="text-lg font-black text-white">Impulsa una Graduación TDY</h2>
+          <h2 className="text-lg font-black text-white">Impulsa desde S/ 20/mes</h2>
         </div>
         <button
           type="button"
@@ -55,12 +55,8 @@ export function Stage1GraduationSection() {
           className="inline-flex items-center gap-1 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-emerald-200 ring-1 ring-emerald-500/25 hover:bg-emerald-950"
         >
           <BookOpen className="h-3.5 w-3.5" />
-          Ver Guía PDF (Secc. 1.5)
+          Guía PDF (1.5)
         </button>
-      </div>
-
-      <div className="rounded-2xl border border-emerald-500/25 bg-emerald-950/40 px-4 py-2.5 text-xs text-emerald-100">
-        <strong>Impulso entre varios (atomiza tu ayuda):</strong> Varios Impulsores pueden compartir un mismo caso desde S/ 20/mes y elegir cuántos meses apoyar (1 a 4). El excedente cubre meses siguientes o refuerza el Fondo Solidario.
       </div>
 
       {toast && (
