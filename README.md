@@ -41,4 +41,4 @@ node scripts/simulate-bots.mjs https://preview-v7ep--tdy-app.amplify.app
 
 ## License
 
-See [LICENSE](./LICENSE).
+Licensed under the **Apache License 2.0 (`Apache-2.0`)** (OSI-approved Open Source License; excludes trademark rights to "TDY"). See [LICENSE](./LICENSE).
