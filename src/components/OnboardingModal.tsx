@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
-import { BookOpen, CheckCircle2, FileDown, Lock, MessageCircle, Upload, X } from "lucide-react";
+import { BookOpen, CheckCircle2, Cloud, FileDown, Lock, MessageCircle, Upload, X } from "lucide-react";
 import { useTdyStore } from "@/context/TdyStoreContext";
+import { AmplifyAuthForm } from "@/components/AmplifyAuthForm";
 import {
   AGREEMENT_PDF_VERSION,
   buildAgreementWhatsAppUrl,
@@ -25,7 +26,7 @@ export function OnboardingModal({
   onClose: () => void;
 }) {
   const { loginWithDniPin, registerClient } = useTdyStore();
-  const [mode, setMode] = useState<"ONBOARDING" | "LOGIN">("ONBOARDING");
+  const [mode, setMode] = useState<"ONBOARDING" | "LOGIN" | "AWS_AUTH">("ONBOARDING");
   const [preAcceptedRules, setPreAcceptedRules] = useState(false);
   const [rulesChecked, setRulesChecked] = useState(false);
 
@@ -172,7 +173,22 @@ export function OnboardingModal({
             }`}
           >
             <Lock className="h-3.5 w-3.5" />
-            Ingresar (DNI + PIN)
+            Demo DNI+PIN
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("AWS_AUTH");
+              setFeedback(null);
+            }}
+            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-bold ${
+              mode === "AWS_AUTH"
+                ? "bg-emerald-500 text-slate-950"
+                : "bg-slate-900 text-emerald-200 ring-1 ring-emerald-500/30"
+            }`}
+          >
+            <Cloud className="h-3.5 w-3.5" />
+            Cuenta AWS
           </button>
         </div>
 
@@ -188,7 +204,9 @@ export function OnboardingModal({
           </div>
         )}
 
-        {mode === "LOGIN" ? (
+        {mode === "AWS_AUTH" ? (
+          <AmplifyAuthForm onSuccess={() => onClose()} />
+        ) : mode === "LOGIN" ? (
           <form onSubmit={handleLoginSubmit} className="space-y-3 text-xs">
             <p className="text-slate-300">
               Demo: DNI <code className="text-emerald-300">45821904</code> · PIN{" "}
@@ -264,7 +282,7 @@ export function OnboardingModal({
                 className="mt-0.5 h-4 w-4 accent-emerald-500"
               />
               <span>
-                <strong>Confirmo que he leído y acepto</strong> el Reglamento, reglas de privacidad (Ley 32183 / 29733) y condiciones de TDY.
+                <strong>Confirmo que he leído y acepto</strong> el Reglamento, políticas de privacidad (Ley 29733 y D.S. 016-2024-JUS) y condiciones de TDY.
               </span>
             </label>
 
@@ -398,7 +416,7 @@ export function OnboardingModal({
                     onChange={(e) => setIsMinorStudent(e.target.checked)}
                     className="h-4 w-4 accent-sky-400"
                   />
-                  Soy menor (16–17 años) · Con Tutor Legal *
+                  Soy menor (16–17 años) · Solo Etapa 1 educativa (Art. 448 C.C.) *
                 </label>
                 {isMinorStudent && (
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">

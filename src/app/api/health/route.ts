@@ -15,7 +15,7 @@ export async function GET() {
       maxTem: 0.0648,
       maxMoratoryTem: 0.0097,
       graceDays: 1,
-      privacyLaw: "Ley 32183 & Ley 29733 (Perú)",
+      privacyLaw: "Ley 29733 y D.S. 016-2024-JUS (Perú)",
     },
     timestamp: new Date().toISOString(),
   });

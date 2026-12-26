@@ -29,6 +29,8 @@ interface DbPledgeRow {
   monthly_amount_soles: number;
   months_committed: 1 | 2 | 3 | 4;
   joined_month: 1 | 2 | 3 | 4;
+  verification_status?: "PENDIENTE_VERIFICACION" | "VERIFICADO" | "RECHAZADO";
+  operation_reference?: string | null;
   created_at: string;
 }
 
@@ -38,6 +40,7 @@ export async function GET() {
     return NextResponse.json({
       source: "DEMO_FALLBACK",
       cases: [],
+      pendingPledgesCount: 0,
     });
   }
 
@@ -56,9 +59,18 @@ export async function GET() {
     );
   }
 
-  const pledgesByCase = new Map<string, GraduationSponsorPledge[]>();
+  const verifiedPledgesByCase = new Map<string, GraduationSponsorPledge[]>();
+  let pendingPledgesCount = 0;
+
   for (const p of (pledgesRes.data || []) as DbPledgeRow[]) {
-    const list = pledgesByCase.get(p.case_id) || [];
+    const status = p.verification_status || "VERIFICADO";
+    if (status === "PENDIENTE_VERIFICACION") {
+      pendingPledgesCount += 1;
+      continue;
+    }
+    if (status !== "VERIFICADO") continue;
+
+    const list = verifiedPledgesByCase.get(p.case_id) || [];
     list.push({
       id: `db-plg-${p.id}`,
       sponsorName: p.is_anonymous ? "Impulsor Anónimo" : p.sponsor_name,
@@ -69,11 +81,11 @@ export async function GET() {
       joinedMonth: p.joined_month,
       joinedAt: p.created_at.slice(0, 10),
     });
-    pledgesByCase.set(p.case_id, list);
+    verifiedPledgesByCase.set(p.case_id, list);
   }
 
   const mapped: GraduationCaseRecord[] = ((casesRes.data || []) as DbCaseRow[]).map((c) => {
-    const sponsors = pledgesByCase.get(c.id) || [];
+    const sponsors = verifiedPledgesByCase.get(c.id) || [];
     const maxMonths = sponsors.reduce((acc, s) => Math.max(acc, s.monthsCommitted), 0);
     return {
       id: c.id,
@@ -104,6 +116,7 @@ export async function GET() {
   return NextResponse.json({
     source: "AMPLIFY_GEN3_POSTGRES",
     cases: mapped,
+    pendingPledgesCount,
   });
 }
 
@@ -122,6 +135,7 @@ export async function POST(request: Request) {
       monthlyAmountSoles?: number;
       monthsCommitted?: number;
       joinedMonth?: number;
+      operationReference?: string;
     };
 
     const caseId = (body.caseId || "").trim();
@@ -141,6 +155,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // Seguridad RLS: todo aporte nuevo entra SIEMPRE como PENDIENTE_VERIFICACION hasta conciliación humana
     const { data, error } = await backend
       .from("tdy_sponsor_pledges")
       .insert({
@@ -151,6 +166,8 @@ export async function POST(request: Request) {
         monthly_amount_soles: monthlyAmount,
         months_committed: monthsCommitted,
         joined_month: joinedMonth,
+        verification_status: "PENDIENTE_VERIFICACION",
+        operation_reference: body.operationReference?.trim().slice(0, 40) || null,
       })
       .select()
       .single();
@@ -162,6 +179,9 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       source: "AMPLIFY_GEN3_POSTGRES",
+      verificationStatus: "PENDIENTE_VERIFICACION",
+      message:
+        "Aporte registrado como PENDIENTE DE VERIFICACIÓN. Se reflejará en el caso y Top de Sellos una vez conciliado en Backoffice.",
       pledge: data,
     });
   } catch (err) {

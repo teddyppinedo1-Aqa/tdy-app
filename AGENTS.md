@@ -36,3 +36,22 @@ Where this guidance conflicts with the project's own instructions, the project's
 
 - help_level (required): HIGH (confirmado por el usuario). Explicar qué hace cada paso y por qué antes de ejecutarlo, sugerir alternativas cuando exista una mejor opción, y señalar buenas prácticas y trade-offs.
 <!-- END AWS Agent Toolkit rules -->
+
+
+---
+
+## Regla del Proyecto TDY — Agente 7 (Auditor Interno) y Loop de Mejora Continua
+
+### 1. Principio de Auditoría Dual (Regla + Agente 7)
+- **Agente 7 — Auditor de Calidad, Seguridad, UX y Riesgo:** actúa con postura crítica independiente (evalúa simplicidad UX móvil, cumplimiento legal Perú Ley 31143/32183/29733, seguridad RLS/backend, pruebas unitarias y sostenibilidad financiera).
+- **Regla de Activación (Anti-retrajo — NO correr en cambios menores):** el Loop de Mejora se dispara únicamente en **3 momentos**:
+  1. **Hito Mayor / Pre-Entrega** (ej. *Auditoría Pre-Concurso AWS Amplify*, programada para el **10–12 de enero de 2027** antes del cierre del 15 de enero, o antes de abrir el piloto a clientes reales).
+  2. **Cambio Estructural o Incidente Crítico** (nueva lógica de negocio, fallo de seguridad o fricción grave reportada por usuarios).
+  3. **Revisión Periódica en Producción** (1 vez al mes cuando la app esté operando en campo).
+
+### 2. Protocolo del Loop de Mejora (5 pasos, máx. 2 rondas por hito)
+1. **Autoevaluación Interna (Agente 7):** revisar pruebas (`npm run test`), build (`next build`), bots QA (`scripts/simulate-bots.mjs`), seguridad RLS, exceso de texto UX y consistencia con la Guía PDF.
+2. **Auditoría Externa (en Hitos Mayores):** generar/actualizar `TDY_Finanzas_Privado/PAQUETE_AUDITORIA_OTRAS_IAS.md` (y opcionalmente MiroFish) para contrastar con IAs externas o evaluadores humanos.
+3. **Propuesta Priorizada:** consolidar un máximo de **3 a 5 mejoras de mayor impacto** (descartando ruido o sobre-ingeniería) y presentarlas al fundador.
+4. **Ejecución Controlada:** aplicar únicamente las mejoras aprobadas, verificar en `preview` y actualizar documentos de respaldo.
+5. **Cierre por Conformidad:** repetir solo si persisten hallazgos críticos (máx. 2 rondas por hito) y cerrar oficialmente cuando el fundador confirme **"Conforme"**.

@@ -10,7 +10,7 @@ interface OcrRequestBody {
 export async function POST(request: Request) {
   try {
     const body = (await request.json()) as OcrRequestBody;
-    const { imageDataUrl, fileName = "comprobante.jpg", expectedAmount = 71.88, selectedWallet = "YAPE" } = body;
+    const { imageDataUrl, selectedWallet = "YAPE" } = body;
 
     if (!imageDataUrl) {
       return NextResponse.json(
@@ -20,9 +20,9 @@ export async function POST(request: Request) {
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || "gemini-2.0-flash";
+    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
 
-    // Si el usuario configura su GEMINI_API_KEY gratuita de Google AI Studio, llama a Gemini real
+    // Si GEMINI_API_KEY está configurada, realiza pre-lectura real (nunca sustituye conciliación bancaria)
     if (apiKey && imageDataUrl.startsWith("data:image/")) {
       const [meta, base64Data] = imageDataUrl.split(",");
       const mimeMatch = meta.match(/data:(image\/[a-zA-Z0-9.+-]+);base64/);
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
               parts: [
                 {
                   text:
-                    'Eres un lector OCR para comprobantes peruanos de Yape, Plin o Bim. Extrae ÚNICAMENTE un JSON válido sin markdown con estas claves: {"walletProvider":"YAPE|PLIN|BIM","operationNumber":"string","amount":number,"date":"YYYY-MM-DD","confidence":"ALTA|MEDIA|BAJA"}. Si no ves un campo, estima el más probable o deja null.',
+                    'Eres un lector OCR para comprobantes peruanos de Yape, Plin o Bim. Extrae ÚNICAMENTE un JSON válido sin markdown con estas claves: {"walletProvider":"YAPE|PLIN|BIM","operationNumber":"string|null","amount":number|null,"date":"YYYY-MM-DD|null","confidence":"ALTA|MEDIA|BAJA"}. NUNCA inventes valores; si no es legible devuelve null.',
                 },
                 {
                   inline_data: {
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
             },
           ],
           generationConfig: {
-            temperature: 0.1,
+            temperature: 0.0,
             responseMimeType: "application/json",
           },
         }),
@@ -65,33 +65,29 @@ export async function POST(request: Request) {
           return NextResponse.json({
             source: "GEMINI_API_LIVE",
             model,
+            requiresManualVerification: true,
             walletProvider: parsed.walletProvider || selectedWallet,
             operationNumber: parsed.operationNumber || "",
-            amount: Number(parsed.amount) || expectedAmount,
-            date: parsed.date || new Date().toISOString().slice(0, 10),
-            confidence: parsed.confidence || "ALTA",
+            amount: parsed.amount ? Number(parsed.amount) : null,
+            date: parsed.date || null,
+            confidence: parsed.confidence || "MEDIA",
+            note: "Pre-lectura asistida por IA. Requiere conciliación humana contra el estado de cuenta antes de aprobar.",
           });
         }
       }
     }
 
-    // Fallback determinístico para el Piloto Demo cuando GEMINI_API_KEY no está configurada
-    const prefix = selectedWallet === "YAPE" ? "YP" : selectedWallet === "PLIN" ? "PL" : "BM";
-    let seed = 0;
-    const fingerprint = `${fileName}|${imageDataUrl.slice(0, 120)}`;
-    for (let i = 0; i < fingerprint.length; i++) {
-      seed = (seed * 33 + fingerprint.charCodeAt(i)) % 900000;
-    }
-    const simulatedOp = `${prefix}-${String(100000 + seed)}`;
-
+    // Seguridad: NUNCA inventar números de operación ni montos cuando falta API key o falla Gemini
     return NextResponse.json({
-      source: "GEMINI_SIMULATED_PILOT",
-      model: `${model} (modo piloto sin API key)`,
+      source: "MANUAL_VERIFICATION_REQUIRED",
+      model: `${model} (no configurado)`,
+      requiresManualVerification: true,
       walletProvider: selectedWallet,
-      operationNumber: simulatedOp,
-      amount: Number(expectedAmount.toFixed(2)),
-      date: new Date().toISOString().slice(0, 10),
-      confidence: "MEDIA (Simulación Piloto — agrega GEMINI_API_KEY gratis en .env.local para OCR real)",
+      operationNumber: "",
+      amount: null,
+      date: null,
+      confidence: "MANUAL",
+      note: "OCR no disponible en este entorno. Ingresa el número de operación manualmente; el equipo de Backoffice lo verificará contra el estado de cuenta.",
     });
   } catch {
     return NextResponse.json(

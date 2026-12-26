@@ -2,7 +2,7 @@ import { STANDARD_PILOT_LADDER, MINOR_STUDENT_MAX_CAP } from "./financial-engine
 import { buildWhatsAppLink } from "./utils";
 import type { TdyVertical, WalletProvider } from "./types";
 
-export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v2.2";
+export const AGREEMENT_PDF_VERSION = "TDY-ACUERDO-v3.0";
 
 export type AgreementSectionId =
   | "reglas"
@@ -58,11 +58,10 @@ export function openPersonalizedAgreementPdf(
   const guardianBlock = data.isMinorStudent
     ? `
       <div class="box warn">
-        <strong>Respaldo Legal para Estudiante Menor de Edad (16–17 años):</strong><br/>
-        Titular Legal del Contrato y Billetera: <strong>${data.guardianFullName || "Por confirmar"}</strong>
+        <strong>Estudiante Menor de Edad (16–17 años — Art. 448 Código Civil):</strong><br/>
+        Autorización de padre/madre o tutor: <strong>${data.guardianFullName || "Por confirmar"}</strong>
         (DNI: ${data.guardianDni || "--------"} · ${data.guardianRelation || "Padre/Tutor"}).<br/>
-        Tope prudencial aplicable hasta cumplir 18 años: <strong>S/ ${MINOR_STUDENT_MAX_CAP}</strong>.
-        Al cumplir 18 años, el estudiante hereda su historial y puntos intactos.
+        <strong>Regla legal estricta:</strong> los menores de edad solo pueden ser beneficiarios de apoyo educativo directo en <strong>Etapa 1</strong> (pago a institución/materiales) y <strong>nunca prestatarios de crédito</strong>.
       </div>`
     : "";
 
@@ -109,11 +108,10 @@ export function openPersonalizedAgreementPdf(
   ${guardianBlock}
 
   <div id="reglas" class="${hl("reglas")}">
-    <h2>Sección 1 · Reglas simples de tu préstamo (Sin costos ocultos)</h2>
+    <h2>Sección 1 · Reglas transparentes y marco legal (Perú)</h2>
     <ul>
-      <li><strong>Siempre ves el costo en soles antes de aceptar:</strong> respetamos el tope legal del Perú (Ley 31143 / BCRP: máximo 6.48 % mensual). Al pagar puntual tu tasa baja progresivamente hasta el <strong>piso mínimo de 5.00 % mensual</strong>.</li>
-      <li><strong>1 día de gracia sin recargo:</strong> si tienes un inconveniente de señal o billetera, tienes 1 día adicional sin costo. Desde el día 2 aplica únicamente la mora legal BCRP (≤ 0.97 % mensual).</li>
-      <li><strong>Pago anticipado sin penalidad:</strong> si pagas antes de los 30 días, solo pagas el interés de los días realmente usados.</li>
+      <li><strong>Enfoque actual (Etapa 1 — Impulso Gradual):</strong> aportes solidarios sin retorno financiero pagados directamente a proveedores verificados, con cuentas estrictamente separadas.</li>
+      <li><strong>Hoja de Ruta futura (Etapa 2 — sujeta a registro SBS y dictamen legal):</strong> el simulador de microcrédito solidario respeta las tasas máximas del BCRP actualizadas semestralmente (Circular 0008-2021-BCRP, Ley 31143), con 1 día de gracia y prepago sin penalidad.</li>
     </ul>
   </div>
 
@@ -159,11 +157,11 @@ export function openPersonalizedAgreementPdf(
   </div>
 
   <div id="privacidad" class="${hl("privacidad")}">
-    <h2>Sección 4 · Privacidad garantizada (Ley 32183 y Ley 29733 — Perú)</h2>
+    <h2>Sección 4 · Privacidad y Protección de Datos (Ley 29733 y D.S. 016-2024-JUS — Perú)</h2>
     <ul>
-      <li>TDY <strong>nunca</strong> solicita acceso a tus contactos, galería completa ni ubicación GPS en segundo plano.</li>
-      <li>Nunca subas fotos de rostros de menores de edad.</li>
-      <li>Los videos breves de confirmación se <strong>eliminan automáticamente</strong> de Google Drive tras cancelar tu préstamo (30–90 días), conservando solo el código de auditoría.</li>
+      <li>TDY <strong>nunca</strong> solicita acceso a tus contactos, galería completa ni ubicación GPS en segundo plano (bloqueado mediante cabeceras técnicas <code>Permissions-Policy</code>).</li>
+      <li>Cumplimos con el consentimiento informado, derechos ARCO y protección de menores (nunca se publican rostros ni datos identificables de menores).</li>
+      <li>Los datos en la nube se almacenan en AWS (EE. UU. — <code>us-east-2</code>) con aislamiento Row Level Security (RLS).</li>
     </ul>
   </div>
 
