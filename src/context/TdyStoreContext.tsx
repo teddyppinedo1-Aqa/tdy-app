@@ -221,6 +221,25 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [state, hydrated]);
 
+  // Sincronización en vivo con PostgreSQL Serverless de AWS Amplify Gen 3 (cuando está activo)
+  useEffect(() => {
+    if (!hydrated) return;
+    fetch("/api/graduation-cases")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json) => {
+        if (
+          json?.source === "AMPLIFY_GEN3_POSTGRES" &&
+          Array.isArray(json.cases) &&
+          json.cases.length > 0
+        ) {
+          setState((prev) => ({ ...prev, graduationCases: json.cases }));
+        }
+      })
+      .catch(() => {
+        // Fallback silencioso a modo local
+      });
+  }, [hydrated]);
+
   const currentUser = useMemo(
     () => state.users.find((u) => u.id === currentUserId) ?? state.users[0],
     [state.users, currentUserId]
@@ -906,7 +925,25 @@ export function TdyStoreProvider({ children }: { children: React.ReactNode }) {
       Boolean(isAnonymous),
       Boolean(isBrand)
     );
-    if (res.nextState) setState(res.nextState);
+    if (res.nextState) {
+      setState(res.nextState);
+      const target = (state.graduationCases || []).find((c) => c.id === caseId);
+      fetch("/api/graduation-cases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          caseId,
+          sponsorName: customSponsorName || currentUser.fullName,
+          isAnonymous: Boolean(isAnonymous),
+          isBrand: Boolean(isBrand),
+          monthlyAmountSoles: monthlyAmountSoles || 40,
+          monthsCommitted: monthsCommitted || 1,
+          joinedMonth: Math.min(4, target?.currentMonth || 1),
+        }),
+      }).catch(() => {
+        // Persistencia optimista ya aplicada
+      });
+    }
     return { ok: res.ok, message: res.message };
   };
 

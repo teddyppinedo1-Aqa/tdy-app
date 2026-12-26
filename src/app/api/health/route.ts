@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
+import { isAmplifyBackendConfigured } from "@/lib/amplify-backend";
 
 export async function GET() {
-  const supabaseConfigured = Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
+  const amplifyPostgresReady = isAmplifyBackendConfigured();
   const geminiConfigured = Boolean(process.env.GEMINI_API_KEY);
 
   return NextResponse.json({
     ok: true,
-    app: "TDY Fintech Social Piloto (Iquitos, Perú)",
-    mode: supabaseConfigured ? "SUPABASE_CONNECTED" : "DEMO_LOCAL_PERSISTENT",
+    app: "TDY Finanzas Solidarias (Iquitos, Perú)",
+    mode: amplifyPostgresReady ? "AMPLIFY_GEN3_POSTGRES" : "DEMO_LOCAL_PERSISTENT",
+    amplifyPostgresReady,
     geminiOcrReady: geminiConfigured,
     legalCaps: {
       maxTem: 0.0648,
